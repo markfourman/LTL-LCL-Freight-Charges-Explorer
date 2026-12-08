@@ -179,5 +179,30 @@ eq('W12 ocean total (slide shows $268.31 after rounding CAF up)', bo.best.total,
 // user minimum on an input surcharge
 eq('input min', E.accAmount({ type: 'input', basis: 'perkg', minIn: true }, { billedKg: 45 }, 0.15, 0, 7.5), 7.5);
 
+// Class table handout: coffeemakers (class 125) and hats (class 175), min $100, fuel 12%
+const C125 = { basis: 'cwt', min: 100, breaks: [{ from: 0, rate: 66.45 }, { from: 500, rate: 54.87 }, { from: 1000, rate: 46.98 }, { from: 2000, rate: 44.65 }, { from: 5000, rate: 34.06 }, { from: 10000, rate: 33.92 }] };
+const C175 = { basis: 'cwt', min: 100, breaks: [{ from: 0, rate: 73.26 }, { from: 500, rate: 60.50 }, { from: 1000, rate: 51.79 }, { from: 2000, rate: 49.23 }, { from: 5000, rate: 37.55 }, { from: 10000, rate: 37.40 }] };
+const mc = E.measureItems([{ qty: 3, l: 38, w: 36, h: 45, wt: 160 }], 'in', 'lb', 'each');
+const cc = E.chargeable(mc, { type: 'lbft3', v: 10 }, 'truck');
+eq('coffee ft3', mc.ft3, 106.875);
+eq('coffee volume lb', cc.volR, 1069);
+const bc = E.billOptions(E.rate(E.ratingQty(cc, 'cwt'), C125), pricer([], 12));
+eq('coffee freight', bc.best.base, 502.22);
+eq('coffee NWB 2000', bc.next.base, 893);
+eq('coffee total', bc.best.total, 562.49);
+const mh = E.measureItems([{ qty: 2, l: 1.2, w: 1.2, h: 1.6, wt: 120 }], 'm', 'kg', 'each');
+const ch = E.chargeable(mh, { type: 'lbft3', v: 10 }, 'truck');
+eq('hats volume lb', ch.volR, 1628);
+eq('hats actual lb', ch.actR, 530);
+const bh = E.billOptions(E.rate(E.ratingQty(ch, 'cwt'), C175), pricer([], 12));
+eq('hats freight', bh.best.base, 843.14);
+eq('hats NWB 2000', bh.next.base, 984.6);
+eq('hats total', bh.best.total, 944.32);
+// Pallet homework layout check (130 x 130 pallet, 55 x 40 x 45 boxes, max 160 cm): 6 per layer, 3 layers
+const ph = E.palletPlan({ bl: 55, bw: 40, bh: 45, bwt: 15, n: 32, pl: 130, pw: 130, ph: 15, pwt: 15, maxH: 160, rotate: true });
+eq('homework per layer', ph.perLayer, 6);
+eq('homework layers max', ph.layersMax, 3);
+eq('homework pallets', ph.pallets, 2);
+
 console.log(`\n${pass} passed, ${fail} failed`);
 if (fail) process.exit(1);
