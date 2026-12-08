@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>LTL &amp; LCL Freight Charges Explorer: chargeable weight, density and weight breaks</title>
+  <meta name="description" content="Work out chargeable weight, shipment density, the next weight break and accessorial charges for truck (LTL), ocean (LCL), air and rail. Real 2026 carrier rate data and step-by-step math. A Seneca Polytechnic supply chain student project.">
+  <meta name="theme-color" content="#c8102e">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="LTL & LCL Freight Charges Explorer">
+  <meta property="og:description" content="Chargeable weight, density, next weight break and accessorials for truck, ocean, air and rail, with real 2026 carrier rates. A Seneca Polytechnic student project.">
+  <meta property="og:url" content="https://markfourman.github.io/LTL-LCL-Freight-Charges-Explorer/">
+  <meta property="og:image" content="https://markfourman.github.io/LTL-LCL-Freight-Charges-Explorer/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%23c8102e'/><text x='32' y='44' font-size='34' text-anchor='middle'>📦</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700;800;900&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to the calculator</a>
+
+  <header class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <p class="kicker">A Seneca Polytechnic supply chain student project</p>
+        <h1>LTL &amp; LCL <span>Freight Charges</span> Explorer</h1>
+        <p class="sub">Chargeable weight, density, weight breaks and accessorials for truck, ocean, air and rail. Type in your freight, pick a mode, and watch the bill build step by step.</p>
+        <div class="chips">
+          <span class="chip">⚖️ Actual vs volume weight</span>
+          <span class="chip">📉 Next weight break</span>
+          <span class="chip">🧾 Real 2026 carrier rates</span>
+          <span class="chip">🧮 Every step shown</span>
+        </div>
+        <div class="hero-cta">
+          <button class="btn primary" data-act="example" type="button">Load the class example</button>
+          <a class="btn ghost" href="#p5">Jump to the bill</a>
+        </div>
+        <p class="by">By <a href="https://www.linkedin.com/in/mark-fourmanovskis/">Mark Fourmanovskis</a> · Seneca Polytechnic, Supply Chain Management · SCM930 Transportation</p>
+      </div>
+      <figure class="hero-photo">
+        <img src="shutterstock_1048900292.2e16d0ba.fill-800x400.jpg" alt="A fan of Canadian banknotes" width="800" height="400">
+        <figcaption>Every pallet has a price. Here's how it's worked out.</figcaption>
+      </figure>
+    </div>
+  </header>
+
+  <nav class="stepper" aria-label="Steps">
+    <ol>
+      <li><a href="#p1" data-step="p1"><span class="n">1</span><span class="t">Freight</span></a></li>
+      <li><a href="#p2" data-step="p2"><span class="n">2</span><span class="t">Mode</span></a></li>
+      <li><a href="#p3" data-step="p3"><span class="n">3</span><span class="t">Density</span></a></li>
+      <li><a href="#p4" data-step="p4"><span class="n">4</span><span class="t">Rates</span></a></li>
+      <li><a href="#p5" data-step="p5"><span class="n">5</span><span class="t">The bill</span></a></li>
+    </ol>
+  </nav>
+
+  <main id="main" class="wrap">
+    <section id="p1" class="panel" aria-labelledby="h1t">
+      <h2 id="h1t"><span class="num">1</span> What are you shipping?</h2>
+      <p class="lead">Pick the kind of cargo, choose your units, then type the size and weight. Every number on the page updates as you type.</p>
+      <div id="cargoUI"></div>
+    </section>
+
+    <section id="p2" class="panel" aria-labelledby="h2t">
+      <h2 id="h2t"><span class="num">2</span> How is it moving?</h2>
+      <p class="lead">Each mode turns space into weight with its own density rule, and prices it in its own unit.</p>
+      <div id="modeUI"></div>
+    </section>
+
+    <section id="p3" class="panel" aria-labelledby="h3t">
+      <h2 id="h3t"><span class="num">3</span> Density rule and chargeable weight</h2>
+      <p class="lead">Carriers sell space and weight. The density rule says how much weight a unit of space is "worth". You pay on the actual weight or the volume weight, whichever is higher.</p>
+      <div id="ruleUI"></div>
+      <div id="chargeUI" aria-live="polite"></div>
+    </section>
+
+    <section id="p4" class="panel" aria-labelledby="h4t">
+      <h2 id="h4t"><span class="num">4</span> Rate table and extra charges</h2>
+      <p class="lead">Pick a carrier or rate source. Published tables load automatically, and every rate cell can be edited if you have your own quote.</p>
+      <div id="rateUI"></div>
+    </section>
+
+    <section id="p5" class="panel" aria-labelledby="h5t">
+      <h2 id="h5t"><span class="num">5</span> The bill, step by step</h2>
+      <p class="lead">The same steps as the SCM930 W13 slides, using your numbers.</p>
+      <div id="billUI" aria-live="polite"></div>
+    </section>
+
+    <section id="learn" class="panel" aria-labelledby="hlt">
+      <h2 id="hlt"><span class="num">?</span> Key ideas in two minutes</h2>
+      <div class="learn">
+        <div class="lcard"><div class="ic">🚛</div><h3>FTL vs LTL</h3><p>A full truckload is a set price for the whole trailer. LTL shares the trailer, so you pay on actual or volume weight, whichever is higher.</p></div>
+        <div class="lcard"><div class="ic">💯</div><h3>cwt = 100 lb</h3><p>Truck rates are quoted per hundredweight. 475 lb at $34/cwt is 4.75 × $34 = $161.50, not 475 × $34.</p></div>
+        <div class="lcard"><div class="ic">🧱</div><h3>Concrete vs pillows</h3><p>Dense freight uses the carrier's weight allowance first, so it pays on actual weight. Light, bulky freight uses space first, so it pays on volume weight.</p></div>
+        <div class="lcard"><div class="ic">📉</div><h3>Next weight break</h3><p>Rates drop at heavier weight breaks. If billing at the next break's minimum weight costs less, the carrier bills that. The gap is called deficit weight.</p></div>
+        <div class="lcard"><div class="ic">📦</div><h3>W/M for ocean</h3><p>LCL is priced per "weight or measure": cubic metres or metric tonnes, whichever is greater. Most consolidators charge at least 1 W/M.</p></div>
+        <div class="lcard"><div class="ic">✈️</div><h3>M, N and Q rates</h3><p>Air rate sheets show a minimum (M), a normal rate under 45 kg (N), then cheaper quantity rates at 45, 100, 300, 500 and 1,000 kg (Q).</p></div>
+        <div class="lcard"><div class="ic">🧾</div><h3>Accessorials</h3><p>The base rate covers dock-to-dock service. Liftgates, residential delivery, appointments, dangerous goods and fuel are extra.</p></div>
+        <div class="lcard"><div class="ic">🏷️</div><h3>Freight class</h3><p>In the U.S., the NMFC now sets many freight classes by density alone, on a 13-step scale from class 50 to 400.</p></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <h2>Sources</h2>
+      <p class="small" style="color:#c9d6e8">Published rates and surcharges change often, some of them weekly. Always confirm with the carrier before you book. Numbers marked <b>placeholder</b> or <b>illustrative</b> are not real carrier rates. This is a learning tool, not a quote.</p>
+      <ol id="sources"></ol>
+      <h2 style="margin-top:22px">More from Mark</h2>
+      <div class="more-apps">
+        <a href="https://markfourman.github.io/incoterms-explorer/">🚢 Incoterms Explorer</a>
+        <a href="https://markfourman.github.io/cargo-insurance-explorer/">🎲 Insure It or Risk It?</a>
+        <a href="https://markfourman.github.io/canada-fta-map/">🗺️ Canada's Free Trade Map</a>
+        <a href="https://markfourman.github.io/design-modularity-slider/">🧩 Integrated vs. Modular Slider</a>
+      </div>
+      <p class="small" style="color:#c9d6e8">Built by <a href="https://www.linkedin.com/in/mark-fourmanovskis/">Mark Fourmanovskis</a> for SCM930 Transportation, Seneca Polytechnic. Class method and example from the W13 slides (originals by L. Thomson). No tracking, nothing stored.</p>
+      <span id="selfcheck" class="selfcheck">Checking the math…</span>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/engine.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
