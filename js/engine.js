@@ -107,6 +107,7 @@
     var volLb, volKg;
     if (rule.type === 'lbft3') { volLb = m.ft3 * num(rule.v); volKg = volLb * LB; }
     else if (rule.type === 'in3lb') { volLb = m.in3 / num(rule.v); volKg = volLb * LB; }
+    else if (rule.type === 'cm3kg' && rule.inAlt && m.lenUnit === 'in') { volKg = m.in3 / num(rule.inAlt); volLb = volKg / LB; }
     else if (rule.type === 'cm3kg') { volKg = m.cm3 / num(rule.v); volLb = volKg / LB; }
     else if (rule.type === 'in3kg') { volKg = m.in3 / num(rule.v); volLb = volKg / LB; }
     else { volKg = m.m3 * kgPerM3; volLb = volKg / LB; }
@@ -204,14 +205,15 @@
 
   // ---------- accessorials ----------
   // ctx: {actLb, chargeKg, chargeLb, wm, base, maxLenFt}
-  function accAmount(a, ctx, userRate, opt) {
+  function accAmount(a, ctx, userRate, opt, userMin) {
     var v = 0, r;
+    var kg = ctx.billedKg != null ? ctx.billedKg : ctx.chargeKg, lb = ctx.billedLb != null ? ctx.billedLb : ctx.chargeLb;
     switch (a.type) {
       case 'flat': v = a.amt; break;
       case 'cwt': v = ctx.actLb / 100 * a.rate; break;
       case 'pct': v = ctx.base * a.pct / 100; break;
-      case 'perkg': v = ctx.chargeKg * a.rate; break;
-      case 'perlb': v = ctx.chargeLb * a.rate; break;
+      case 'perkg': v = kg * a.rate; break;
+      case 'perlb': v = lb * a.rate; break;
       case 'perwm': v = ctx.wm * a.rate; break;
       case 'tier':
         var t = (a.tiers || []).filter(function (x) { return ctx.maxLenFt >= x.minFt && (x.maxFt == null || ctx.maxLenFt < x.maxFt); })[0];
@@ -223,21 +225,79 @@
         break;
       case 'storage':
         var days = Math.max(1, Math.round(num(userRate) || 1));
-        v = Math.max(a.minShip || 0, days * Math.max(a.minDay || 0, ctx.chargeKg * a.rate));
+        v = Math.max(a.minShip || 0, days * Math.max(a.minDay || 0, kg * a.rate));
         break;
       case 'input':
         r = num(userRate);
         if (a.basis === 'flat') v = r;
         else if (a.basis === 'cwt') v = ctx.actLb / 100 * r;
-        else if (a.basis === 'perkg') v = ctx.chargeKg * r;
-        else if (a.basis === 'perlb') v = ctx.chargeLb * r;
+        else if (a.basis === 'perkg') v = kg * r;
+        else if (a.basis === 'perlb') v = lb * r;
         else if (a.basis === 'perwm') v = ctx.wm * r;
         else if (a.basis === 'pct') v = ctx.base * r / 100;
         break;
     }
     if (a.min) v = Math.max(v, a.min);
     if (a.max) v = Math.min(v, a.max);
+    if (a.type === 'input' && a.minIn && num(userMin) && v > 0) v = Math.max(v, num(userMin));
     return money(v);
+  }
+
+  // ---------- choosing the cheapest way to bill ----------
+  // The W12 slides compare whole bills: when surcharges are charged per billed kg, the next weight break
+  // can lower the base freight but raise the total. priceFn(option, base) returns {extras, total}.
+  function billOptions(r, priceFn) {
+    if (!r.ok) return null;
+    var list = r.options.map(function (o) {
+      var base = r.minCharge > 0 && o.charge < r.minCharge - 1e-9 ? money(r.minCharge) : o.charge;
+      var p = priceFn(o, base);
+      return { o: o, base: base, extras: p.extras, total: money(base + p.extras), lines: p.lines };
+    });
+    var best = list[0];
+    list.forEach(function (e) { if (e.total < best.total - 1e-9) best = e; });
+    return { list: list, best: best, actual: list[0], next: list[1] || null };
+  }
+  // Weight at which billing at the next break starts to cost less in total (searches between the two breaks).
+  function breakEvenTotal(r, priceFn) {
+    if (!r.ok || !r.next) return null;
+    var rateNow = r.breaks[r.idx].rate, nb = r.next;
+    function totalAt(w) {
+      var ch = money(w / r.div * rateNow), base = r.minCharge && ch < r.minCharge ? r.minCharge : ch;
+      return base + priceFn({ weight: w, charge: ch, i: r.idx, rate: rateNow }, base).extras;
+    }
+    var nbBase = Math.max(money(nb.from / r.div * nb.rate), r.minCharge || 0);
+    var target = nbBase + priceFn({ weight: nb.from, charge: money(nb.from / r.div * nb.rate), i: nb.i, rate: nb.rate }, nbBase).extras;
+    var lo = r.breaks[r.idx].from, hi = nb.from;
+    if (totalAt(hi - 1e-6) < target) return null; // never pays off before the break
+    for (var k = 0; k < 50; k++) { var mid = (lo + hi) / 2; if (totalAt(mid) >= target) hi = mid; else lo = mid; }
+    return hi;
+  }
+
+  // ---------- pallet plan (W12) ----------
+  // All sizes in one length unit, weights in one weight unit. Boxes stay upright; rotation turns them 90 degrees on the pallet.
+  function palletPlan(p) {
+    var bl = num(p.bl), bw = num(p.bw), bh = num(p.bh), n = Math.round(num(p.n)), pl = num(p.pl), pw = num(p.pw), ph = num(p.ph), maxH = num(p.maxH);
+    if (!bl || !bw || !bh || !n || !pl || !pw || !maxH) return { ok: false, reason: 'Fill in every size.' };
+    var aL = Math.floor(pl / bl + 1e-9), aW = Math.floor(pw / bw + 1e-9), bL = Math.floor(pl / bw + 1e-9), bW = Math.floor(pw / bl + 1e-9);
+    var rot = p.rotate && bL * bW > aL * aW;
+    var alongL = rot ? bL : aL, alongW = rot ? bW : aW, perLayer = alongL * alongW;
+    var layersMax = Math.floor((maxH - ph) / bh + 1e-9);
+    if (perLayer < 1) return { ok: false, reason: 'The box is bigger than the pallet.' };
+    if (layersMax < 1) return { ok: false, reason: 'Not even one layer fits under the maximum height.' };
+    var perPallet = perLayer * layersMax, pallets = Math.ceil(n / perPallet), lines = [], left = n, plans = [];
+    for (var i = 0; i < pallets; i++) {
+      var boxes = Math.min(perPallet, left); left -= boxes;
+      var layers = Math.ceil(boxes / perLayer), h = ph + layers * bh, wt = num(p.pwt) + boxes * num(p.bwt);
+      var layerList = []; for (var j = 0; j < layers; j++) layerList.push(Math.min(perLayer, boxes - j * perLayer));
+      plans.push({ boxes: boxes, layers: layers, h: h, wt: wt, layerList: layerList });
+      var last = lines[lines.length - 1];
+      if (last && last.h === h && last.wt === wt) last.qty++; else lines.push({ qty: 1, l: pl, w: pw, h: h, wt: wt });
+    }
+    return {
+      ok: true, rotated: rot, fitL: rot ? pl / bw : pl / bl, fitW: rot ? pw / bl : pw / bw, alongL: alongL, alongW: alongW,
+      boxL: rot ? bw : bl, boxW: rot ? bl : bw, perLayer: perLayer, layersMax: layersMax, perPallet: perPallet,
+      pallets: pallets, plans: plans, lines: lines
+    };
   }
 
   // NMFC 13-subprovision density scale (classes by lb per ft3)
@@ -274,7 +334,8 @@
     ruleKgPerM3: ruleKgPerM3, ruleLbPerFt3: ruleLbPerFt3,
     measureItems: measureItems, measureLoose: measureLoose, packLoad: packLoad,
     chargeable: chargeable, ratingQty: ratingQty, rate: rate, curve: curve,
-    accAmount: accAmount, nmfcClass: nmfcClass, NMFC: NMFC, linearFeet: linearFeet
+    accAmount: accAmount, billOptions: billOptions, breakEvenTotal: breakEvenTotal, palletPlan: palletPlan,
+    nmfcClass: nmfcClass, NMFC: NMFC, linearFeet: linearFeet
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.FCX_ENGINE = api;
