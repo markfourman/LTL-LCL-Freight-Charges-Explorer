@@ -223,27 +223,46 @@
     updatePallet();
   }
 
+  var DRAW_MAX = 12; // up to this many pieces are drawn one by one; beyond that, one box and a multiplier
+  function dimTxt(v) { var u = S.lenUnit; return na(v) + (u === 'in' ? '″' : u === 'ft' ? '′' : ' ' + D.SHORT[u]); }
   function isoSVG() {
-    var best = null, bi = 0;
-    S.items.forEach(function (it, i) { var v = num(it.l) * num(it.w) * num(it.h); if (!best || v > best.v) { best = { v: v, it: it }; bi = i; } });
-    if (!best || !best.v) return '<p>Type a size to see your freight.</p>';
-    var it = best.it, L = num(it.l), W = num(it.w), H = num(it.h), mx = Math.max(L, W, H), k = 100 / mx;
-    var l = L * k, w = W * k, h = H * k, c = Math.cos(Math.PI / 6), s = 0.5;
-    function P(x, y, z) { return [(x - y) * c, (x + y) * s - z]; }
-    var pts = [P(0, 0, 0), P(l, 0, 0), P(l, w, 0), P(0, w, 0), P(0, 0, h), P(l, 0, h), P(l, w, h), P(0, w, h)];
-    var xs = pts.map(function (p) { return p[0]; }), ys = pts.map(function (p) { return p[1]; });
-    var minX = Math.min.apply(0, xs) - 34, maxX = Math.max.apply(0, xs) + 34, minY = Math.min.apply(0, ys) - 14, maxY = Math.max.apply(0, ys) + 30;
-    function poly(a, fill) { return '<polygon points="' + a.map(function (i) { var p = pts[i]; return p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(' ') + '" fill="' + fill + '" stroke="#7a5a32" stroke-width="1.2" stroke-linejoin="round"/>'; }
-    function mid(a, b) { return [(pts[a][0] + pts[b][0]) / 2, (pts[a][1] + pts[b][1]) / 2]; }
-    var lu = D.SHORT[S.lenUnit], mL = mid(1, 2), mW = mid(2, 3), mH = mid(2, 6);
-    var tape = '<line x1="' + mid(4, 5)[0].toFixed(1) + '" y1="' + mid(4, 5)[1].toFixed(1) + '" x2="' + mid(6, 7)[0].toFixed(1) + '" y2="' + mid(6, 7)[1].toFixed(1) + '" stroke="#c8a36a" stroke-width="4" opacity=".7"/>';
-    var svg = '<svg viewBox="' + minX.toFixed(1) + ' ' + minY.toFixed(1) + ' ' + (maxX - minX).toFixed(1) + ' ' + (maxY - minY).toFixed(1) + '" role="img" aria-label="Drawing of one piece, ' + na(L) + ' by ' + na(W) + ' by ' + na(H) + ' ' + lu + '">' +
-      poly([4, 5, 6, 7], '#f2d3a2') + poly([1, 2, 6, 5], '#d9ae73') + poly([3, 2, 6, 7], '#e6c08a') + tape +
-      '<text x="' + (mL[0] + 8).toFixed(1) + '" y="' + (mL[1] + 16).toFixed(1) + '" font-size="10" font-weight="800" fill="#1c2b41">W ' + na(W) + '</text>' +
-      '<text x="' + (mW[0] - 8).toFixed(1) + '" y="' + (mW[1] + 16).toFixed(1) + '" font-size="10" font-weight="800" fill="#1c2b41" text-anchor="end">L ' + na(L) + '</text>' +
-      '<text x="' + (mH[0] + 5).toFixed(1) + '" y="' + mH[1].toFixed(1) + '" font-size="10" font-weight="800" fill="#1c2b41">H ' + na(H) + '</text>' +
-      '</svg>';
-    return svg + '<p>' + (num(it.qty) > 1 ? '× ' + na(num(it.qty), 0) + ' pieces' : '1 piece') + ' · ' + lu + (S.items.length > 1 ? ' · showing the largest of ' + S.items.length + ' lines' : '') + '</p>';
+    var lines = S.items.map(function (it) { return { L: num(it.l), W: num(it.w), H: num(it.h), q: Math.max(1, Math.round(num(it.qty) || 1)) }; }).filter(function (x) { return x.L && x.W && x.H; });
+    if (!lines.length) return '<p>Type a size to see your freight.</p>';
+    var total = lines.reduce(function (t, x) { return t + x.q; }, 0), drawAll = total <= DRAW_MAX;
+    var big = lines.slice().sort(function (a, b) { return b.L * b.W * b.H - a.L * a.W * a.H; })[0];
+    var pieces = [];
+    if (drawAll) lines.forEach(function (x) { for (var i = 0; i < x.q; i++) pieces.push(x); }); else pieces.push(big);
+    var mx = 0; pieces.forEach(function (x) { mx = Math.max(mx, x.L, x.W, x.H); });
+    var k = 100 / mx, c = Math.cos(Math.PI / 6), sn = 0.5, gap = 8;
+    var cols = Math.ceil(Math.sqrt(pieces.length)), cellX = 0, cellY = 0;
+    pieces.forEach(function (x) { cellX = Math.max(cellX, x.L * k); cellY = Math.max(cellY, x.W * k); });
+    function P(x, y, z) { return [(x - y) * c, (x + y) * sn - z]; }
+    var boxes = pieces.map(function (x, i) {
+      var ox = (i % cols) * (cellX + gap), oy = Math.floor(i / cols) * (cellY + gap), l = x.L * k, w = x.W * k, h = x.H * k;
+      var pts = [P(ox, oy, 0), P(ox + l, oy, 0), P(ox + l, oy + w, 0), P(ox, oy + w, 0), P(ox, oy, h), P(ox + l, oy, h), P(ox + l, oy + w, h), P(ox, oy + w, h)];
+      return { x: x, pts: pts, depth: ox + l + oy + w };
+    }).sort(function (a, b) { return a.depth - b.depth; });
+    var all = []; boxes.forEach(function (bx) { all = all.concat(bx.pts); });
+    var xs = all.map(function (p) { return p[0]; }), ys = all.map(function (p) { return p[1]; });
+    var minX = Math.min.apply(0, xs), maxX = Math.max.apply(0, xs), minY = Math.min.apply(0, ys), maxY = Math.max.apply(0, ys);
+    var vw = Math.max(maxX - minX, 150), fs = Math.max(10, vw / 340 * 13); // keeps labels about 13px on screen
+    minX -= fs * 4.2; maxX += fs * 4.2; minY -= fs * 1.2; maxY += fs * 2.4;
+    var svg = '<svg viewBox="' + minX.toFixed(1) + ' ' + minY.toFixed(1) + ' ' + (maxX - minX).toFixed(1) + ' ' + (maxY - minY).toFixed(1) + '" role="img" aria-label="Drawing of ' + (drawAll ? total + ' pieces' : 'one piece') + ', ' + dimTxt(big.L) + ' by ' + dimTxt(big.W) + ' by ' + dimTxt(big.H) + '">';
+    boxes.forEach(function (bx) {
+      var pts = bx.pts;
+      function poly(a, fill) { return '<polygon points="' + a.map(function (i) { return pts[i][0].toFixed(1) + ',' + pts[i][1].toFixed(1); }).join(' ') + '" fill="' + fill + '" stroke="#7a5a32" stroke-width="' + (fs / 9).toFixed(2) + '" stroke-linejoin="round"/>'; }
+      function mid(a, b) { return [(pts[a][0] + pts[b][0]) / 2, (pts[a][1] + pts[b][1]) / 2]; }
+      svg += poly([4, 5, 6, 7], '#f2d3a2') + poly([1, 2, 6, 5], '#d9ae73') + poly([3, 2, 6, 7], '#e6c08a') +
+        '<line x1="' + mid(4, 5)[0].toFixed(1) + '" y1="' + mid(4, 5)[1].toFixed(1) + '" x2="' + mid(6, 7)[0].toFixed(1) + '" y2="' + mid(6, 7)[1].toFixed(1) + '" stroke="#c8a36a" stroke-width="' + (fs / 3).toFixed(1) + '" opacity=".7"/>';
+    });
+    // label the front box (always fully visible)
+    var f = boxes[boxes.length - 1], pts = f.pts, X = f.x;
+    function mid2(a, b) { return [(pts[a][0] + pts[b][0]) / 2, (pts[a][1] + pts[b][1]) / 2]; }
+    var mL = mid2(1, 2), mW = mid2(2, 3), mH = mid2(2, 6);
+    function lab(x, y, t, anchor) { return '<text x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" font-size="' + fs.toFixed(1) + '" font-weight="800" fill="#1c2b41" text-anchor="' + anchor + '" paint-order="stroke" stroke="#fff" stroke-width="' + (fs / 4).toFixed(1) + '">' + t + '</text>'; }
+    svg += lab(mL[0] + fs * .5, mL[1] + fs * 1.3, 'W ' + dimTxt(X.W), 'start') + lab(mW[0] - fs * .5, mW[1] + fs * 1.3, 'L ' + dimTxt(X.L), 'end') + lab(mH[0] + fs * .4, mH[1], 'H ' + dimTxt(X.H), 'start') + '</svg>';
+    var cap = drawAll ? (total === 1 ? '1 piece' : total + ' pieces, all drawn') : '× ' + na(total, 0) + ' pieces (drawing shows 1; more than ' + DRAW_MAX + ' get a multiplier)';
+    return svg + '<p>' + cap + (lines.length > 1 ? ' · labels show the front piece' : '') + '</p>';
   }
 
   // =====================================================================
