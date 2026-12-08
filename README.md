@@ -24,9 +24,11 @@ Built by [Mark Fourmanovskis](https://www.linkedin.com/in/mark-fourmanovskis/) f
 - **Real rate tables you can edit.** Pick a carrier and lane from a dropdown. Every cell can be edited if you have your own quote, and you can add or remove weight breaks.
 - **Next weight break.** It checks every heavier break, shows the break-even weight, the free capacity you've already paid for, and why you should add product rather than over-declare the weight. A chart shows the charge at every weight, with the zones where the next break is cheaper shaded green.
 - **Accessorials and fuel.** Checkboxes for each carrier's published accessorial charges, using the carrier's own per-cwt rates, minimums and maximums. The amounts show even when unticked, so you can compare. A fuel % field, plus an "other charges" list for anything else (border services, special handling, a line from your quote).
-- **Tooltips on every acronym and charge.** Hover or tap an underlined acronym (BAF, CAF, OTHC, DTHC, VGM, B/L, NAV, AWB, ULD, W/M, cwt, L5C…) or the ⓘ next to any charge. Each note says what it is, why carriers charge it, and whether it can be negotiated, with sources. A **Surcharges and acronyms** panel lists all 73 entries, filtered by mode.
+- **Tooltips on every acronym and charge.** Hover or tap an underlined acronym (BAF, CAF, OTHC, DTHC, VGM, B/L, NAV, AWB, ULD, W/M, cwt, L5C…) or the ⓘ next to any charge. Each note says what it is, why carriers charge it, and whether it can be negotiated, with sources. Names and codes (CFS, ACI, USD, ODFL, TEU…) get a short note too, wherever they appear. A **Surcharges and acronyms** panel lists the 74 main entries, filtered by mode.
 - **Pallet plan (W12).** Type a box and a pallet. It works out boxes per layer (with or without turning boxes 90°), layers, pallet height and weight, draws a top view and a side view, and splits into several pallets if the maximum height is reached. One click makes it your freight.
-- **Every class example in one menu.** Nine worked examples from the W12 slides and the W13 handouts load with one pick, and the totals match the slides.
+- **Every class example in one menu.** Eleven worked examples from the W12 and W13 slides and handouts load with one pick, and the totals match the class answers. The pallet homework loads too (truck, air and ocean), with no answer key, so you can check your own work.
+- **The full class rate chart.** All 18 freight classes (50 to 500) with their six weight breaks, a $100 minimum and 12% fuel. The class dropdown lists example products for each class, and a hint shows the class your density alone would suggest.
+- **Pictures of each vehicle.** Matching drawings of an Ontario highway tractor-trailer, a container ship, a cargo plane and a freight train. Press **+ Common vehicles** in Step 4 for a short list of what fits in a straight truck, a 53 ft trailer, a container, a freighter or a boxcar, with sources.
 - **Surcharges charged per billed kg.** Air security, fuel and NAV are charged on the billed (declared) weight with their own minimums, like the W13 air handout. The next-weight-break check compares whole bills, so it catches the W12 case where the next break lowers the base freight but raises the total.
 - **Worked steps like the slides.** Step 1 cubic measurement, Step 2 convert, Step 3 density factor, Step 4 compare, the assessment, Step 5 rate, Step 6 minimum, Step 7 next weight break, Step 8 extra charges, then the total. Copy them or print them as a PDF.
 
@@ -45,10 +47,13 @@ Pick any of these from the **class examples** menu at the top of the page.
 | Air: 1 box, 43 kg, 50 × 50 × 50 cm | W13 air handout, example 1 | Billed at 45 kg: $307.25 | $307.25 |
 | Air: 2 boxes, 52 lb each, 30″ cubes | W13 air handout, example 2 | 148 kg: $393.68 | $393.68 |
 | Ocean LCL: 1.37 W/M with handling, CAF, BAF, OTHC, B/L, VGM | W12 slide 19 | $268.31 | $268.30 (see note) |
+| Truck: 3 boxes of coffeemakers, 38″ × 36″ × 45″, 160 lb each, class 125 | Class table handout, exercise 1 | 1,069 lb, $502.22 + $60.27 fuel = $562.49 | $562.49 |
+| Truck: 2 pallets of hats, 1.2 × 1.2 × 1.6 m, 120 kg each, class 175 | Class table handout, exercise 2 | 1,628 lb, $843.14 + $101.18 fuel = $944.32 | $944.32 |
+| Pallet homework: 32 boxes on 130 × 130 cm pallets, by truck, air and ocean | Pallet homework | No answer key | Plan: 6 boxes per layer, 3 layers, 2 pallets |
 
 Note on the ocean example: the slide works out the CAF as 12% of $116.45 = 13.974 and shows $13.98. This tool rounds to the nearest cent ($13.97), so its total is one cent lower. The slides round the other charges to the nearest cent too (for example $361.9932 → $361.99).
 
-The page re-runs the W13 truck example every time it loads and shows "Math check passed" in the footer. All nine examples, the pallet plan and the published worked examples are checked by `node tests/engine.test.js` (80 tests).
+The page re-runs the W13 truck example every time it loads and shows "Math check passed" in the footer. All eleven examples, the pallet plans and the published worked examples are checked by `node tests/engine.test.js` (93 tests).
 
 ## Real rate data inside
 
@@ -56,7 +61,7 @@ The page re-runs the W13 truck example every time it loads and shows "Math check
 |---|---|---|---|---|
 | 🚚 Truck | Purolator Freight (Canada) | Full lane rates: minimum + six weight breaks per cwt, 25 lanes from Toronto, Montreal and Calgary. Accessorials. Fuel % | Rates effective Jan 1, 2026; fuel for Jul 13–19, 2026 | Purolator (2026a, 2026b) |
 | 🚚 Truck | FedEx Freight, Old Dominion, XPO, Estes, ABF | Published accessorial charges. Base rates are customer-specific, so the table starts with placeholder numbers to replace with your quote | 2025–2026 tariffs | See sources |
-| 🚚 Truck | SCM930 class examples | The W13 table and the W12 class 70 table (L5C to 10M) | W12, W13 | Seneca Polytechnic (2026a, 2026d) |
+| 🚚 Truck | SCM930 class examples | The W13 table and the course's full class rate chart: 18 classes, L5C to 10M | W12, W13, class table handout | Seneca Polytechnic (2026a, 2026d, 2026f) |
 | ✈️ Air | SCM930 class examples | The W12 YYZ → NRT table and both W13 handout tables, with security, fuel and NAV | W12, W13 | Seneca Polytechnic (2026a, 2026b) |
 | 🚢 Ocean | SCM930 class example | The W12 LCL table: O/F, handling, CAF, BAF, OTHC, B/L, VGM | W12 | Seneca Polytechnic (2026a) |
 | ✈️ Air | UPS Air Freight (Canada) | Zone rates per lb with minimums: 3 Day Freight and Next Day Air Freight (non-guaranteed) within Canada, and 3 Day Freight to the U.S. | 2026 rates, dated Dec 21, 2025 | UPS (2025) |
@@ -86,6 +91,22 @@ Trucking has thousands of independent carriers, so there's no dropdown for all o
 - Mixed currencies are not converted. Euro destination charges on the rail card are listed in a note, not added.
 - North American railways mostly sell whole cars and containers, so rail LCL here is an international groupage service.
 
+## Pictures
+
+The app draws its own vehicles in one matching style, so it works with no image files. No carrier logos are used, because logos and truck liveries belong to the carriers.
+
+To use your own pictures (photos you're allowed to use, or images you generate):
+
+1. Save them in the `img` folder with these names: `truck`, `ocean`, `air`, `rail` (one per mode). For one carrier, use `carrier-` plus its id, for example `carrier-purolator`. Any of .webp, .jpg or .png works. A wide picture (about 2:1) fits best.
+2. Add the file names to `img/images.js`, for example `window.FCX_IMAGES = ['truck.webp', 'ocean.webp'];`
+
+A picture replaces the drawing everywhere for that mode. If you generate them, one shared style keeps them consistent. Example prompts:
+
+- *Clean, realistic 3D render, side view, soft daylight, plain light grey background, no text, no logos, 2:1.* A white 53-foot dry van trailer pulled by an orange long-nose highway tractor, as seen on Ontario's Highway 401.
+- *(same style)* A mid-size container ship loaded with containers in mixed colours, at sea.
+- *(same style)* A twin-engine wide-body cargo freighter plane with no passenger windows, in flight.
+- *(same style)* A freight train: a green diesel locomotive pulling a well car with two 53-foot containers stacked.
+
 ## Run it or publish it
 
 It is plain HTML, CSS and JavaScript. No build step, no tracking, nothing stored.
@@ -100,6 +121,8 @@ css/style.css         styles (Seneca red theme)
 js/engine.js          the math: units, density rules, chargeable weight, weight breaks, accessorials
 js/data.js            carriers, lanes, rules, products, packaging and sources
 js/app.js             the interface
+js/art.js             the vehicle drawings
+img/images.js         list of your own pictures (empty means use the drawings)
 tests/engine.test.js  checks against every slide example and the published worked examples
 og-image.png          link preview picture for LinkedIn
 ```
@@ -112,11 +135,17 @@ ABF Freight. (2026). *ABF 111-AU rules tariff* [Revised August 21, 2026]. https:
 
 Air Canada Cargo. (2025, January). *Notice of upcoming Canada ground handling charge adjustments* [Effective January 20, 2025]. American Journal of Transportation. https://ajot.com/news/air-canada-cargo-notice-of-upcoming-canada-ground-handling-charge-adjustments
 
+Air Cargo News. (2021, December 10). *Air Canada Cargo freighter operations are underway*. https://www.aircargonews.net/?p=1044256
+
 Air North. (2026). *Cargo rates* [Effective June 1, 2026]. https://www.flyairnorth.com/sites/default/files/2026-06/Cargo%20Rates%20June%201%202026.pdf
 
 American Journal of Transportation. (n.d.). *Paying the freight: Accessorial charges, what's fair?* https://www.ajot.com/insights/full/blog-paying-the-freight-accessorial-charges-whats-fair
 
 ASEAN. (2023). *Air freight C5: Calculation of air freight* [Trainer slides]. https://asean.org/wp-content/uploads/2023/02/Air-Freight-C5.-Calculation-of-Air-Freight-PPT-Trainer-V2.pdf
+
+ATS. (n.d.). *How many pallets fit in a 53-foot dry van trailer?* https://www.atsinc.com/blog/how-many-pallets-fit-in-trailer-explained
+
+Boeing. (n.d.). *Boeing freighters*. https://www.boeing.com/commercial/freighters
 
 Canadian Grain Commission. (n.d.). *Test weight for Canadian grains*. https://www.canada.ca/en/grain-commission/services/grain-quality/grading-factors/test-weight-grain.html
 
@@ -130,11 +159,17 @@ Cargolinked. (n.d.). *Freight surcharges decoded: BAF, CAF, PSS guide*. https://
 
 Clarksons. (n.d.). *What does demurrage mean?* https://www.clarksons.com/home/glossary/d/demurrage
 
+CN. (n.d.). *Equipment specifications* [Equipment guide]. https://www.cn.ca/-/media/files/customer-centre/brochures/cn-equipment-guide-en.pdf
+
 Cogoport. (2026, February 26). *How to calculate volume & weight for ocean freight*. https://www.cogoport.com/blogs/how-to-calculate-chargeable-weight-ocean-freight
 
 DHL Global Forwarding. (n.d.-a). *Calculating chargeable weight by air, ocean, road and rail*. https://www.dhl.com/gb-en/home/global-forwarding/freight-forwarding-education-center/calculating-chargeable-weights.html
 
 DHL Global Forwarding. (n.d.-b). *Freight forwarding surcharges*. https://www.dhl.com/gb-en/home/our-divisions/global-forwarding/customer-service/freight-forwarding-surcharges.html
+
+DHL Global Forwarding. (n.d.-c). *A shipper's guide to cargo vessel types and sizes*. https://www.dhl.com/us-en/home/global-forwarding/freight-forwarding-education-center/cargo-vessel-types-and-sizes.html
+
+DSV. (n.d.). *Dry container*. https://www.dsv.com/en/our-solutions/modes-of-transport/sea-freight/shipping-container-dimensions/dry-container
 
 The Engineering ToolBox. (2003). *Liquids: Densities*. https://www.engineeringtoolbox.com/liquids-densities-d_743.html
 
@@ -160,6 +195,10 @@ Maersk. (2025, March 10). *Air cargo chargeable weight*. https://www.maersk.com/
 
 Maersk. (2026, September 18). *LCL emissions surcharge Q4 2026: EU/EEA*. https://www.maersk.com/news/articles/2026/09/18/lcl-emissions-surcharge-q4-2026-eu-eea
 
+Mainfreight. (n.d.). *Shipping container dimensions & specifications*. https://www.mainfreight.com/australia/en-nz/au-services/au-air-ocean/shipping-container-specifications
+
+Mercer Transportation. (2026, January 14). *How many pallets fit in a truck?* https://mercer-trans.com/2026/01/14/how-many-pallets-fit-in-a-truck/
+
 National Motor Freight Traffic Association. (2025). *2025 NMFC changes*. https://info.nmfta.org/2025-nmfc-changes
 
 Nuvocargo. (2026). *Accessorial charges in freight: What they are and how to control them*. https://www.nuvocargo.com/blog-posts/accessorial-charges-freight-cost
@@ -172,6 +211,8 @@ Purolator. (2026a). *Purolator LTL rate guide* [Rates effective January 1, 2026]
 
 Purolator. (2026b). *Freight fuel surcharge* [Web page; LTL rate for July 13–19, 2026]. https://www.purolator.com/en/node/281
 
+RXO. (n.d.). *A tale of two markets: 53' domestic vs. 40' international intermodal containers*. https://rxo.com/resources/shipper/intermodal-containers/
+
 Seneca Polytechnic. (2026a). *SCM930 Week 12: Freight rates, charges and chargeable weight* [Lecture slides; originals by L. Thomson].
 
 Seneca Polytechnic. (2026b). *SCM930 Week 13: Air calculations examples* [Course handout].
@@ -182,17 +223,25 @@ Seneca Polytechnic. (2026d). *SCM930 Week 13: Calculating the chargeable weight 
 
 Seneca Polytechnic. (2026e). *SCM930 Week 13: Ocean freight surcharges* [Lecture slides; originals by L. Thomson].
 
+Seneca Polytechnic. (2026f). *SCM930: LTL examples using class table* [Course handout].
+
+Seneca Polytechnic. (2026g). *SCM930: Pallet planning and freight charges homework* [Course handout].
+
 Sino Shipping. (2026). *Shipping from China to Canada* [October 2026 rates]. https://www.sino-shipping.com/country-guides/shipping-from-China-to-canada/
 
 Statistics Canada. (1955). *Weights and measures and other interpretative data* [Canada Year Book]. https://www66.statcan.gc.ca/eng/1955/195500110000_Weights%20and%20Measures%20and%20Other%20Interpretative%20Data.pdf
 
 Uline. (2026). *IBC tanks* [Product listing: H-3886 and H-4420]. https://www.uline.com/BL_173/IBC-Tank
 
+Union Pacific. (n.d.). *EMP and UMAX container specifications*. https://www.up.com/shipping/intermodal/emp/empcont
+
 UPS. (2025). *UPS Air Freight services: 2026 zones and rates, Canada* [Dated December 21, 2025]. https://assets.ups.com/adobe/assets/urn:aaid:aem:b7251bb5-057a-40aa-8087-854bd34a9eea/original/as/af-zones-rates-upc-ca-en.pdf
 
 UPS Air Cargo. (n.d.). *Fuel and security surcharges*. https://aircargo.ups.com/en-US/Surcharges
 
-WARP. (n.d.). *Freight contract terms guide*. https://www.wearewarp.com/warp-blogs/freight-contract-terms-guide
+WARP. (n.d.-a). *Box truck sizes*. https://www.wearewarp.com/box-truck-sizes
+
+WARP. (n.d.-b). *Freight contract terms guide*. https://www.wearewarp.com/warp-blogs/freight-contract-terms-guide
 
 Wikipedia. (2026). *Dimensional weight*. https://en.wikipedia.org/wiki/Dimensional_weight
 

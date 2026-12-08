@@ -18,7 +18,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700;800;900&display=swap">
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/style.css?v=4">
 </head>
 <body>
   <a class="skip" href="#main">Skip to the calculator</a>
@@ -39,27 +39,10 @@
           <button class="btn primary" data-act="example" type="button">Load the class example</button>
           <a class="btn ghost" href="#p5">Jump to the bill</a>
         </div>
-        <div class="exrow">
-          <label for="exSel">📚 Every worked example from the W12 and W13 slides:</label>
-          <select id="exSel">
-            <option value="">Pick a class example…</option>
-            <optgroup label="Truck (LTL)">
-              <option value="w13ltl">W13 · 2 boxes, 38″ × 36″ × 30″ → $150.00</option>
-              <option value="w12truck">W12 · Pallet of auto parts, class 70 → $405.43</option>
-              <option value="w12truck1950">W12 · 1,950 lb, next weight break pays → $671.78</option>
-            </optgroup>
-            <optgroup label="Air">
-              <option value="w12air">W12 · YYZ → NRT, 520 kg → $1,570.40</option>
-              <option value="w12air900">W12 · 900 kg, stay at your weight → $2,718.00</option>
-              <option value="w12air950">W12 · 950 kg, declare 1,000 kg → $2,770.00</option>
-              <option value="w13air1">W13 handout · 1 box, 43 kg → $307.25</option>
-              <option value="w13air2">W13 handout · 2 boxes, 52 lb each → $393.68</option>
-            </optgroup>
-            <optgroup label="Ocean (LCL)">
-              <option value="w12ocean">W12 · 1.37 W/M with BAF, CAF, OTHC → $268.30</option>
-            </optgroup>
-          </select>
-        </div>
+        <details class="exmenu" id="exMenu">
+          <summary class="btn exbtn"><span aria-hidden="true">📚</span> All class examples (W12 &amp; W13) <span class="chev" aria-hidden="true">▾</span></summary>
+          <div class="expanel" id="exList" role="menu" aria-label="Class examples"></div>
+        </details>
         <p class="by">By <a href="https://www.linkedin.com/in/mark-fourmanovskis/">Mark Fourmanovskis</a> · Seneca Polytechnic, Supply Chain Management · SCM930 Transportation</p>
       </div>
       <figure class="hero-photo">
@@ -162,8 +145,10 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script src="js/engine.js"></script>
-  <script src="js/data.js"></script>
-  <script src="js/app.js"></script>
+  <script src="js/engine.js?v=4"></script>
+  <script src="js/data.js?v=4"></script>
+  <script src="img/images.js?v=4"></script>
+  <script src="js/art.js?v=4"></script>
+  <script src="js/app.js?v=4"></script>
 </body>
 </html>

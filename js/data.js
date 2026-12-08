@@ -9,15 +9,28 @@
     senecaPdf: { cite: 'Seneca Polytechnic, 2026b', apa: 'Seneca Polytechnic. (2026b). <i>SCM930 Week 13: Air calculations examples</i> [Course handout].' },
     senecaAir: { cite: 'Seneca Polytechnic, 2026c', apa: 'Seneca Polytechnic. (2026c). <i>SCM930 Week 13: Air freight surcharges</i> [Lecture slides; originals by L. Thomson].' },
     seneca: { cite: 'Seneca Polytechnic, 2026d', apa: 'Seneca Polytechnic. (2026d). <i>SCM930 Week 13: Calculating the chargeable weight and freight charges for LTL shipments</i> [Lecture slides; originals by L. Thomson].' },
+    senecaClass: { cite: 'Seneca Polytechnic, 2026f', apa: 'Seneca Polytechnic. (2026f). <i>SCM930: LTL examples using class table</i> [Course handout].' },
+    senecaHw: { cite: 'Seneca Polytechnic, 2026g', apa: 'Seneca Polytechnic. (2026g). <i>SCM930: Pallet planning and freight charges homework</i> [Course handout].' },
     senecaOcean: { cite: 'Seneca Polytechnic, 2026e', apa: 'Seneca Polytechnic. (2026e). <i>SCM930 Week 13: Ocean freight surcharges</i> [Lecture slides; originals by L. Thomson].' },
     ciffa: { cite: 'CIFFA, n.d.', apa: 'Canadian International Freight Forwarders Association. (n.d.). <i>International transportation and trade</i> (p. 309) [Volume conversion factors, as reproduced in Seneca Polytechnic, 2026a].' },
     cargolinked: { cite: 'Cargolinked, n.d.', apa: 'Cargolinked. (n.d.). <i>Freight surcharges decoded: BAF, CAF, PSS guide</i>.', url: 'https://cargolinked.com/guides/freight-surcharges-decoded-baf-caf-pss-guide' },
     xenetaBaf: { cite: 'Xeneta, n.d.', apa: 'Xeneta. (n.d.). <i>Should BAF be included in the freight rate?</i>', url: 'https://www.xeneta.com/blog/should-baf-be-included-in-the-ocean-freight-rate' },
     ajotSurch: { cite: 'AJOT, n.d.', apa: 'American Journal of Transportation. (n.d.). <i>Paying the freight: Accessorial charges, what\'s fair?</i>', url: 'https://www.ajot.com/insights/full/blog-paying-the-freight-accessorial-charges-whats-fair' },
+    warpBox: { cite: 'WARP, n.d.-a', apa: 'WARP. (n.d.-a). <i>Box truck sizes</i>.', url: 'https://www.wearewarp.com/box-truck-sizes' },
+    mercer: { cite: 'Mercer Transportation, 2026', apa: 'Mercer Transportation. (2026, January 14). <i>How many pallets fit in a truck?</i>', url: 'https://mercer-trans.com/2026/01/14/how-many-pallets-fit-in-a-truck/' },
+    ats: { cite: 'ATS, n.d.', apa: 'ATS. (n.d.). <i>How many pallets fit in a 53-foot dry van trailer?</i>', url: 'https://www.atsinc.com/blog/how-many-pallets-fit-in-trailer-explained' },
+    dhlVessel: { cite: 'DHL Global Forwarding, n.d.-c', apa: 'DHL Global Forwarding. (n.d.-c). <i>A shipper\'s guide to cargo vessel types and sizes</i>.', url: 'https://www.dhl.com/us-en/home/global-forwarding/freight-forwarding-education-center/cargo-vessel-types-and-sizes.html' },
+    dsv: { cite: 'DSV, n.d.', apa: 'DSV. (n.d.). <i>Dry container</i>.', url: 'https://www.dsv.com/en/our-solutions/modes-of-transport/sea-freight/shipping-container-dimensions/dry-container' },
+    mainfreight: { cite: 'Mainfreight, n.d.', apa: 'Mainfreight. (n.d.). <i>Shipping container dimensions &amp; specifications</i>.', url: 'https://www.mainfreight.com/australia/en-nz/au-services/au-air-ocean/shipping-container-specifications' },
+    boeing: { cite: 'Boeing, n.d.', apa: 'Boeing. (n.d.). <i>Boeing freighters</i>.', url: 'https://www.boeing.com/commercial/freighters' },
+    acNews: { cite: 'Air Cargo News, 2021', apa: 'Air Cargo News. (2021, December 10). <i>Air Canada Cargo freighter operations are underway</i>.', url: 'https://www.aircargonews.net/?p=1044256' },
+    unionPacific: { cite: 'Union Pacific, n.d.', apa: 'Union Pacific. (n.d.). <i>EMP and UMAX container specifications</i>.', url: 'https://www.up.com/shipping/intermodal/emp/empcont' },
+    rxo: { cite: 'RXO, n.d.', apa: 'RXO. (n.d.). <i>A tale of two markets: 53\' domestic vs. 40\' international intermodal containers</i>.', url: 'https://rxo.com/resources/shipper/intermodal-containers/' },
+    cn: { cite: 'CN, n.d.', apa: 'CN. (n.d.). <i>Equipment specifications</i> [Equipment guide].', url: 'https://www.cn.ca/-/media/files/customer-centre/brochures/cn-equipment-guide-en.pdf' },
     dhlSec: { cite: 'DHL Global Forwarding, n.d.-b', apa: 'DHL Global Forwarding. (n.d.-b). <i>Freight forwarding surcharges</i>.', url: 'https://www.dhl.com/gb-en/home/our-divisions/global-forwarding/customer-service/freight-forwarding-surcharges.html' },
     upsAir: { cite: 'UPS Air Cargo, n.d.', apa: 'UPS Air Cargo. (n.d.). <i>Fuel and security surcharges</i>.', url: 'https://aircargo.ups.com/en-US/Surcharges' },
     loadstar: { cite: 'The Loadstar, n.d.', apa: 'The Loadstar. (n.d.). <i>Airlines move to chargeable-weight surcharges</i> [Quoting J. van Doesburg, European Shippers\' Council].', url: 'https://theloadstar.com/?p=16555' },
-    warp: { cite: 'WARP, n.d.', apa: 'WARP. (n.d.). <i>Freight contract terms guide</i>.', url: 'https://www.wearewarp.com/warp-blogs/freight-contract-terms-guide' },
+    warp: { cite: 'WARP, n.d.-b', apa: 'WARP. (n.d.-b). <i>Freight contract terms guide</i>.', url: 'https://www.wearewarp.com/warp-blogs/freight-contract-terms-guide' },
     nuvo: { cite: 'Nuvocargo, 2026', apa: 'Nuvocargo. (2026). <i>Accessorial charges in freight: What they are and how to control them</i>.', url: 'https://www.nuvocargo.com/blog-posts/accessorial-charges-freight-cost' },
     clarksons: { cite: 'Clarksons, n.d.', apa: 'Clarksons. (n.d.). <i>What does demurrage mean?</i>', url: 'https://www.clarksons.com/home/glossary/d/demurrage' },
     maerskDnd: { cite: 'Maersk, n.d.', apa: 'Maersk. (n.d.). <i>Terms for detention and demurrage</i>.', url: 'https://terms.maersk.com/dnd' },
@@ -156,9 +169,32 @@
       { from: 1000, rate: r[2], label: '1,000–1,999 lb' }, { from: 2000, rate: r[3], label: '2,000 lb +' }] };
   }
   var CLASS_TABLE = { basis: 'cwt', min: 105, breaks: [{ from: 0, rate: 34, label: '0–499 lb' }, { from: 500, rate: 30, label: '500–999 lb' }] };
-  var CLASS70 = { basis: 'cwt', min: 100, breaks: [
-    { from: 0, rate: 44.64, label: 'L5C (less than 500 lb)' }, { from: 500, rate: 36.86, label: '5C (500 lb +)' }, { from: 1000, rate: 31.56, label: '1M (1,000 lb +)' },
-    { from: 2000, rate: 29.99, label: '2M (2,000 lb +)' }, { from: 5000, rate: 22.88, label: '5M (5,000 lb +)' }, { from: 10000, rate: 21.94, label: '10M (10,000 lb +)' }] };
+  // SCM930 sample matrix of weight break and freight class, rates per cwt (min $100, fuel 12%)
+  var CLASS_ROWS = [
+    ['50', 'clean freight, very durable', [34.30, 28.32, 24.25, 23.04, 17.58, 15.74]],
+    ['55', 'bricks, cement, mortar, hardwood flooring', [36.94, 30.50, 26.12, 24.82, 18.93, 17.41]],
+    ['60', 'car accessories', [39.59, 32.69, 27.99, 26.60, 20.29, 19.08]],
+    ['65', 'bottled beverages, books in boxes', [41.94, 34.64, 29.66, 28.18, 21.49, 20.27]],
+    ['70', 'car parts, food items, engines', [44.64, 36.86, 31.56, 29.99, 22.88, 21.94]],
+    ['77.5', 'tires, bathroom fixtures', [48.10, 39.72, 34.01, 32.32, 24.65, 23.85]],
+    ['85', 'crated machinery, cast iron stoves', [51.90, 42.86, 36.70, 34.87, 26.60, 26.24]],
+    ['92.5', 'computers, monitors, refrigerators', [55.89, 46.15, 39.52, 37.56, 28.64, 28.38]],
+    ['100', 'boat and car covers, wine cases, caskets', [60.27, 49.77, 42.61, 40.50, 30.89, 30.77]],
+    ['110', 'cabinets, framed artwork, table saws', [63.28, 52.26, 44.74, 42.53, 32.43, 32.31]],
+    ['125', 'small household appliances, coffeemakers', [66.45, 54.87, 46.98, 44.65, 34.06, 33.92]],
+    ['150', 'auto sheet metal parts, bookcases', [69.77, 57.61, 49.33, 46.88, 35.76, 35.62]],
+    ['175', 'clothing, hats, couches, stuffed furniture', [73.26, 60.50, 51.79, 49.23, 37.55, 37.40]],
+    ['200', 'aircraft parts, aluminum tables, packaged mattresses', [76.92, 63.52, 54.38, 51.69, 39.42, 39.27]],
+    ['250', 'bamboo furniture, mattress and box spring, plasma TV', [80.77, 66.70, 57.10, 54.27, 41.40, 41.23]],
+    ['300', 'wood cabinets, assembled tables and chairs, model boats', [84.81, 70.03, 59.96, 56.99, 43.47, 43.30]],
+    ['400', 'deer antlers', [89.05, 73.53, 62.95, 59.84, 45.64, 45.46]],
+    ['500', 'low density or high value: gold dust, ping pong balls', [93.50, 77.21, 66.10, 62.83, 47.92, 47.73]]
+  ];
+  function classTable(r) {
+    var froms = [0, 500, 1000, 2000, 5000, 10000], labels = ['L5C (less than 500 lb)', '5C (500 lb +)', '1M (1,000 lb +)', '2M (2,000 lb +)', '5M (5,000 lb +)', '10M (10,000 lb +)'];
+    return { basis: 'cwt', min: 100, breaks: r.map(function (x, i) { return { from: froms[i], rate: x, label: labels[i] }; }) };
+  }
+  var classLanes = CLASS_ROWS.map(function (c) { return { id: 'c' + c[0], group: 'Freight class (cheapest to most expensive)', name: 'Class ' + c[0] + ': ' + c[1], table: classTable(c[2]) }; });
   function airClass(min, r) {
     var froms = [0, 45, 100, 300, 500, 1000], labels = ['N (normal, under 45 kg)', '+45 kg', '+100 kg', '+300 kg', '+500 kg', '+1,000 kg'];
     return { basis: 'kg', min: min, breaks: r.map(function (x, i) { return { from: froms[i], rate: x, label: labels[i] }; }) };
@@ -262,9 +298,9 @@
           { id: 'border', name: 'Border services', type: 'input', basis: 'flat', def: 0, help: 'flat' },
           { id: 'special', name: 'Special handling', type: 'input', basis: 'flat', def: 0, help: 'flat' }
         ].concat(TRUCK_SLIDE) },
-      { id: 'w12', name: 'SCM930 class example: class 70 auto parts (W12)', badge: 'class', cur: '', rule: 'ca10',
-        blurb: 'The W12 rate table for class 70 (auto parts): a $100 minimum and six weight breaks per cwt. C = 100 lb and M = 1,000 lb, so L5C is under 500 lb and 2M starts at 2,000 lb. Fuel is 12%.',
-        table: CLASS70, src: ['senecaW12'], fuel: { pct: 12, note: 'The W12 example uses a 12% fuel surcharge.' },
+      { id: 'w12', name: 'SCM930 class rate chart: pick a freight class (W12)', badge: 'class', short: 'SCM930 class rate chart (W12)', cur: '', rule: 'ca10', laneLabel: 'Freight class', defLane: 'c70',
+        blurb: 'The course\'s sample matrix of weight breaks and freight classes: a $100 minimum, six weight breaks per cwt, 12% fuel. Pick the class for your product: class 50 is the cheapest (dense, durable freight), class 500 the most expensive (low density or high value). C = 100 lb and M = 1,000 lb.',
+        lanes: classLanes, src: ['senecaClass', 'senecaW12'], fuel: { pct: 12, note: 'The class rate chart uses a 12% fuel surcharge.' },
         acc: TRUCK_SLIDE },
       { id: 'purolator', name: 'Purolator Freight (Canada) · published lane rates', badge: 'published', cur: 'CAD', rule: 'ca10',
         blurb: 'Purolator publishes its LTL rates by lane: a minimum (PV MIN) and six weight breaks per 100 lb. These are the Expedited LTL rates from the 2026 rate guide.',
@@ -470,6 +506,7 @@
   // ---------- glossary: acronyms and surcharges (tooltips + the glossary panel) ----------
   // neg: often | sometimes | rarely | no | null (a term, not a charge)
   function G(t, full, modes, what, why, neg, negTxt, src) { return { t: t, full: full, modes: modes, what: what, why: why, neg: neg, negTxt: negTxt, src: src || [] }; }
+  function H(t, full, what) { var g = G(t, full, ['term'], what, null, null, null, []); g.hide = true; return g; }
   var GLOSSARY = {
     // ----- ocean
     BAF: G('BAF', 'Bunker Adjustment Factor', ['ocean'], 'A surcharge that offsets the changing cost of ship fuel (bunker). LCL tables usually charge it per W/M.', 'Fuel is a large and volatile cost. A separate BAF lets the base rate stay fixed while fuel prices move.', 'sometimes', 'Not on a spot booking: it follows the line\'s published formula. A shipper with a yearly contract can sometimes lock a fixed BAF for the year.', ['senecaOcean', 'cargolinked', 'xenetaBaf']),
@@ -547,7 +584,27 @@
     T1: G('T1', 'EU transit document', ['rail', 'term'], 'Lets goods travel under customs control to an inland customs office before clearance. Agents charge to raise it.', null, null, null, ['ghRail']),
     POD: G('POD', 'Proof of delivery', ['rail', 'term'], 'A signed record that the goods were delivered. Some rate cards charge for a copy.', null, null, null, ['ghRail']),
     YYZ: G('YYZ', 'Toronto Pearson International Airport', ['air', 'term'], 'The IATA airport code for Toronto Pearson.', null, null, null, []),
-    NRT: G('NRT', 'Tokyo Narita International Airport', ['air', 'term'], 'The IATA airport code for Tokyo Narita.', null, null, null, [])
+    NRT: G('NRT', 'Tokyo Narita International Airport', ['air', 'term'], 'The IATA airport code for Tokyo Narita.', null, null, null, []),
+    // ----- names and codes that appear on the page (tooltips only, hidden from the glossary panel)
+    W12: H('W12', 'SCM930 Week 12', 'The Week 12 lecture: freight rates, charges and chargeable weight, with the truck, air and ocean examples.'),
+    W13: H('W13', 'SCM930 Week 13', 'The Week 13 lectures: LTL chargeable weight, air and ocean surcharges, and the air calculation handout.'),
+    CIFFA: H('CIFFA', 'Canadian International Freight Forwarders Association', 'The trade body for Canadian freight forwarders. Its textbook supplies the course\'s conversion chart.'),
+    USD: H('USD', 'U.S. dollars', 'The currency of the rate or charge.'), CAD: H('CAD', 'Canadian dollars', 'The currency of the rate or charge.'), EUR: H('EUR', 'Euros', 'The currency of the charge.'),
+    US: H('US', 'United States', 'Here, U.S. units: a US gallon is 3.785 L, smaller than an imperial gallon (4.546 L).'),
+    EUEEA: H('EU/EEA', 'European Union / European Economic Area', 'The EU countries plus Iceland, Liechtenstein and Norway. EU emissions rules apply to voyages to and from these ports.'),
+    PDF: H('PDF', 'Portable Document Format', 'Print the page or save it as a PDF to hand in or share.'),
+    Q4: H('Q4', 'Fourth quarter', 'October to December.'),
+    DHL: H('DHL', 'DHL Global Forwarding', 'A global freight forwarder whose guides explain chargeable weight by mode.'),
+    UPS: H('UPS', 'United Parcel Service', 'Parcel, freight and air cargo carrier. Its air freight rates for Canada are published by zone.'),
+    XPO: H('XPO', 'XPO', 'A large U.S. LTL carrier. It publishes its accessorials in tariff CNWY 199.'),
+    ABF: H('ABF', 'ABF Freight', 'A U.S. LTL carrier. It publishes its accessorials in the ABF 111 rules tariff.'),
+    OD: H('OD', 'Old Dominion Freight Line', 'A large U.S. LTL carrier. Its accessorials are in the ODFL 100 rules tariff.'),
+    ODFL: H('ODFL', 'Old Dominion Freight Line (tariff prefix)', 'ODFL 100-Q is Old Dominion\'s rules tariff, where its accessorial charges are published.'),
+    CNWY: H('CNWY', 'XPO tariff prefix', 'CNWY 199 is XPO\'s accessorial tariff. The prefix comes from Con-way, the carrier XPO bought.'),
+    EXLA: H('EXLA', 'Estes tariff prefix', 'EXLA 105 is the Estes Express Lines rules tariff.'),
+    NMFTA: H('NMFTA', 'National Motor Freight Traffic Association', 'The U.S. group that publishes the NMFC freight classes.'),
+    TEU: G('TEU', 'Twenty-foot equivalent unit', ['ocean', 'term'], 'How container ships are sized: one 20 ft container is 1 TEU, a 40 ft container is 2 TEU.', null, null, null, ['dhlVessel']),
+    ASEAN: H('ASEAN', 'Association of Southeast Asian Nations', 'Its air freight training slides explain TACT rules such as rounding to the next half kilogram.')
   };
   // text that gets a tooltip wherever it appears -> glossary key
   var TIP_TERMS = {
@@ -557,7 +614,9 @@
     'LTL': 'LTL', 'FTL': 'FTL', 'LCL': 'LCL', 'FCL': 'FCL', 'cwt': 'CWT', 'W/M': 'WM', 'CBM': 'CBM', 'NWB': 'NWB', 'FAK': 'FAK', 'PCF': 'PCF',
     'NMFC': 'NMFC', 'IATA': 'IATA', 'TACT': 'TACT', 'Q45': 'Q', 'Q100': 'Q', 'Q300': 'Q', 'Q500': 'Q', 'Q1000': 'Q',
     'L5C': 'WBCODE', '5C': 'WBCODE', '1M': 'WBCODE', '2M': 'WBCODE', '5M': 'WBCODE', '10M': 'WBCODE', 'PV MIN': 'PVMIN', 'NGS': 'NGS',
-    'IBC': 'IBC', 'FIBC': 'FIBC', 'T1': 'T1', 'POD': 'POD', 'YYZ': 'YYZ', 'NRT': 'NRT'
+    'IBC': 'IBC', 'FIBC': 'FIBC', 'T1': 'T1', 'POD': 'POD', 'YYZ': 'YYZ', 'NRT': 'NRT',
+    'W12': 'W12', 'W13': 'W13', 'CIFFA': 'CIFFA', 'USD': 'USD', 'CAD': 'CAD', 'EUR': 'EUR', 'US': 'US', 'EU/EEA': 'EUEEA', 'PDF': 'PDF', 'Q4': 'Q4',
+    'DHL': 'DHL', 'UPS': 'UPS', 'XPO': 'XPO', 'ABF': 'ABF', 'OD': 'OD', 'ODFL': 'ODFL', 'CNWY': 'CNWY', 'EXLA': 'EXLA', 'NMFTA': 'NMFTA', 'ASEAN': 'ASEAN', 'TEU': 'TEU'
   };
   // accessorial id -> glossary key, for the ⓘ next to each charge
   var ACC_GLOSS = {
@@ -570,6 +629,24 @@
     uld: 'ULD', docs: 'BL', pod: 'POD', special: 'SPECIAL'
   };
 
+  // "+ Common vehicles" panel in Step 4 (kept short on purpose)
+  var VEHICLES = {
+    truck: { cap: 'A typical Ontario highway LTL rig: a tractor pulling a 53 ft dry van. Drawn, not any one carrier.', list: [
+      ['26 ft straight truck', 'City pickup and delivery. Fits about 12 standard pallets.', ['warpBox']],
+      ['53 ft dry van trailer', 'Highway runs between terminals. Fits 26 standard 48″ × 40″ pallets on the floor, about 98 to 100 in wide inside.', ['mercer', 'ats']]],
+      note: 'That inside width is why the linear-foot check here puts pallets two across in a 98-inch trailer.' },
+    ocean: { cap: 'A container ship. LCL freight shares a container that is packed at a CFS.', list: [
+      ['Ship sizes', 'Feeder ships carry a few hundred TEU, Panamax about 5,000, Neo-Panamax up to 14,000 and the largest ships 18,000 TEU or more.', ['dhlVessel']],
+      ['20 ft dry container (1 TEU)', 'About 33.2 m³ inside and 25,000 kg of payload.', ['dsv']],
+      ['40 ft high cube', 'About 76 m³ inside and 26,500 kg of cargo.', ['mainfreight']]] },
+    air: { cap: 'A wide-body freighter. Freighters have no passenger windows.', list: [
+      ['Boeing 767-300 freighter', 'The type Air Canada Cargo flies: nearly 58 tonnes or 438 m³ of cargo.', ['acNews']],
+      ['Boeing 777 Freighter', 'About 107 tonnes of structural payload.', ['boeing']]] },
+    rail: { cap: 'A freight train with double-stacked domestic containers.', list: [
+      ['53 ft domestic container', 'About 3,970 ft³. Holds 26 pallets like a 53 ft trailer, then rides the train.', ['unionPacific', 'rxo']],
+      ['60 ft boxcar', 'Up to 6,600 ft³, used for lumber, panels and wood pellets.', ['cn']]] }
+  };
+
   var BASIS_LABEL = { cwt: 'per 100 lb (cwt)', lb: 'per lb', kg: 'per kg', wm: 'per W/M' };
   var BASIS_UNIT = { cwt: 'lb', lb: 'lb', kg: 'kg', wm: 'W/M' };
 
@@ -577,7 +654,7 @@
     SOURCES: SOURCES, LEN_UNITS: LEN_UNITS, WT_UNITS: WT_UNITS, VOL_UNITS: VOL_UNITS, SHORT: SHORT,
     PRODUCTS: PRODUCTS, PACKAGES: PACKAGES, MODES: MODES, RULES: RULES, CUSTOM_RULE_UNITS: CUSTOM_RULE_UNITS,
     CARRIERS: CARRIERS, BASIS_LABEL: BASIS_LABEL, BASIS_UNIT: BASIS_UNIT, CLASS_TABLE: CLASS_TABLE,
-    GLOSSARY: GLOSSARY, TIP_TERMS: TIP_TERMS, ACC_GLOSS: ACC_GLOSS
+    GLOSSARY: GLOSSARY, TIP_TERMS: TIP_TERMS, ACC_GLOSS: ACC_GLOSS, VEHICLES: VEHICLES
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.FCX_DATA = api;

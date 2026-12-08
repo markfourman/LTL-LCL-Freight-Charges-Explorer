@@ -53,7 +53,7 @@
   function accList(car) { var lane = curLane(car); return (lane && lane.acc) || car.acc || []; }
   function gKey(a) { return a.g || D.ACC_GLOSS[a.id] || null; }
   function tipI(key, label) { var g = D.GLOSSARY[key]; return g ? '<button type="button" class="tipi" data-g="' + key + '" aria-label="What is ' + esc(label || g.full) + '?">i</button>' : ''; }
-  function curLane(car) { if (!car.lanes) return null; return car.lanes.filter(function (l) { return l.id === S.laneId[car.id]; })[0] || car.lanes[0]; }
+  function curLane(car) { if (!car.lanes) return null; var id = S.laneId[car.id] || car.defLane; return car.lanes.filter(function (l) { return l.id === id; })[0] || car.lanes[0]; }
   function curRule() {
     var id = S.rule[S.mode];
     if (id === 'custom') return { id: 'custom', name: 'Your own rule', rule: { type: S.custom[S.mode].type, v: num(S.custom[S.mode].v) } };
@@ -249,10 +249,23 @@
   // =====================================================================
   // STEP 2: mode
   // =====================================================================
+  // ---- vehicle pictures: drawn by default; a picture listed in img/images.js replaces the drawing
+  var ART = window.FCX_ART || {}, PHOTO = {};
+  function probe(key) {
+    if (key in PHOTO) return; PHOTO[key] = null;
+    var file = (window.FCX_IMAGES || []).filter(function (f) { return f === key || f.indexOf(key + '.') === 0; })[0];
+    if (!file) return;
+    var im = new Image();
+    im.onload = function () { PHOTO[key] = im.src; $$('[data-art="' + key + '"],[data-mode="' + key + '"]').forEach(function (el) { el.innerHTML = artInner(el.dataset.art, el.dataset.mode); }); };
+    im.src = 'img/' + (file.indexOf('.') > 0 ? file : file + '.webp');
+  }
+  function artInner(key, mode) { return PHOTO[key] ? '<img src="' + PHOTO[key] + '" alt="" loading="lazy">' : (PHOTO[mode] ? '<img src="' + PHOTO[mode] + '" alt="" loading="lazy">' : (ART[mode] || '')); }
+  function artBox(key, mode, cls) { probe(mode); if (key !== mode) probe(key); return '<span class="art ' + (cls || '') + ' a-' + mode + '" data-art="' + key + '" data-mode="' + mode + '" aria-hidden="true">' + artInner(key, mode) + '</span>'; }
+
   function renderModes() {
     $('#modeUI').innerHTML = '<div class="modes" role="radiogroup" aria-label="Transport mode">' + Object.keys(D.MODES).map(function (k) {
       var md = D.MODES[k];
-      return '<button type="button" role="radio" aria-checked="' + (S.mode === k) + '" class="mode ' + k + (S.mode === k ? ' on' : '') + '" data-act="mode" data-v="' + k + '"><span class="tick" aria-hidden="true">✓</span><span class="ic" aria-hidden="true">' + md.icon + '</span><h3>' + md.name + '</h3><p>' + md.long + '</p><span class="u">' + md.unit + '</span></button>';
+      return '<button type="button" role="radio" aria-checked="' + (S.mode === k) + '" class="mode ' + k + (S.mode === k ? ' on' : '') + '" data-act="mode" data-v="' + k + '"><span class="tick" aria-hidden="true">✓</span>' + artBox(k, k) + '<h3><span aria-hidden="true">' + md.icon + '</span> ' + md.name + '</h3><p>' + md.long + '</p><span class="u">' + md.unit + '</span></button>';
     }).join('') + '</div><div id="compare" class="compare"></div>';
   }
 
@@ -397,11 +410,14 @@
     var h = '<div class="grid2">' + sel('carrier', 'Carrier or rate source', list.map(function (c) { return [c.id, c.name]; }), car.id, true);
     if (car.lanes) {
       var groups = {}; car.lanes.forEach(function (l) { (groups[l.group] = groups[l.group] || []).push(l); });
-      h += '<label class="field"><span>' + (S.mode === 'air' ? 'Service and zone' : 'Lane') + '</span><select data-k="lane" data-struct="1">' + Object.keys(groups).map(function (g) {
+      h += '<label class="field"><span>' + (car.laneLabel || (S.mode === 'air' ? 'Service and zone' : 'Lane')) + '</span><select data-k="lane" data-struct="1">' + Object.keys(groups).map(function (g) {
         return '<optgroup label="' + esc(g) + '">' + groups[g].map(function (l) { return '<option value="' + esc(l.id) + '"' + (lane && l.id === lane.id ? ' selected' : '') + '>' + esc(l.name) + '</option>'; }).join('') + '</optgroup>';
       }).join('') + '</select></label>';
     }
-    h += '</div><p class="carrier-blurb"><span class="badge ' + car.badge + '">' + BADGE[car.badge] + '</span> ' + esc(car.blurb) + ' ' + cites(car.src) + '</p>';
+    var V = D.VEHICLES[S.mode];
+    h += '</div><div class="carrier-row">' + artBox('carrier-' + car.id, S.mode, 'carrier-art') + '<div><p class="carrier-blurb"><span class="badge b-' + car.badge + '">' + BADGE[car.badge] + '</span> ' + esc(car.blurb) + ' ' + cites(car.src) + '</p>' +
+      (V ? '<details class="vehicles"><summary><span class="plus" aria-hidden="true">+</span> Common vehicles for ' + D.MODES[S.mode].name.toLowerCase() + ' freight</summary><p class="small">' + esc(V.cap) + '</p><ul>' + V.list.map(function (r) { return '<li><b>' + esc(r[0]) + ':</b> ' + esc(r[1]) + ' ' + cites(r[2]) + '</li>'; }).join('') + '</ul>' + (V.note ? '<p class="small">' + esc(V.note) + '</p>' : '') + '</details>' : '') + '</div></div>';
+    if (car.id === 'w12') h += '<p class="small" id="classHint"></p>';
     if (car.placeholder) h += '<div class="note warn"><b>Placeholder base rates.</b> ' + esc(car.name.split(' ·')[0]) + ' doesn\'t publish one base rate table for everyone. The table starts with ' + (S.mode === 'truck' ? 'the class example\'s numbers' : (S.mode === 'ocean' ? 'the USD 190 market benchmark' : 'illustrative IATA-style numbers')) + ' so the math works. Replace them with your quote. The accessorials below are the real published ones.</div>';
 
     var bl = D.BASIS_LABEL[t.basis], u = D.BASIS_UNIT[t.basis];
@@ -569,6 +585,7 @@
     }
     R = { G: G, m: m, ruleObj: ruleObj, spec: spec, ruleKg: E.ruleKgPerM3(spec), c: c, lin: lin, car: car, q: q, r: r, B: B, ctx: ctx, lines: lines, total: E.money(total), cur: car.cur };
     updateCargoOut(G); updateCompare(m); updateCharge(); updateRates(); updateBill();
+    var ch = $('#classHint'); if (ch) ch.innerHTML = 'Not sure? By density alone, the U.S. NMFC 13-step scale would put your freight in <b>class ' + E.nmfcClass(c.densLbFt3) + '</b> (' + nf(c.densLbFt3, 2) + ' lb/ft³). The course chart classes by product, so use the class your product is listed under.';
     var ce = $('#customEq'); if (ce) ce.textContent = ruleEq({ type: S.custom[S.mode].type, v: num(S.custom[S.mode].v) });
     tipify($('#main'));
     if (tipTarget && !document.body.contains(tipTarget)) hideTip();
@@ -587,7 +604,7 @@
     if (m.kg) per.push(money(R.total / m.kg) + ' per kg');
     if (m.pieces) per.push(money(R.total / m.pieces) + ' per piece');
     if (m.m3) per.push(money(R.total / m.m3) + ' per m³');
-    var top = '<div class="total"><div class="lbl2">' + D.MODES[S.mode].icon + ' Estimated total · ' + esc(R.car.name.split(' ·')[0]) + '</div><b>' + money(R.total) + curTag + '</b><div class="per">' + per.map(function (p) { return '<span>' + p + '</span>'; }).join('') + '</div>' +
+    var top = '<div class="total"><div class="lbl2">' + D.MODES[S.mode].icon + ' Estimated total · ' + esc(R.car.short || R.car.name.split(' ·')[0]) + (R.car.id === 'w12' && curLane(R.car) ? ', ' + esc(curLane(R.car).name.split(':')[0]) : '') + '</div><b>' + money(R.total) + curTag + '</b><div class="per">' + per.map(function (p) { return '<span>' + p + '</span>'; }).join('') + '</div>' +
       (R.car.placeholder ? '<p class="small" style="color:#ffd7a8;margin:10px 0 0">⚠️ Uses placeholder base rates. Type your quote in Step 4.</p>' : '') + '</div>';
 
     var rows = R.lines.map(function (l) { return '<tr><td><span class="dot" style="background:' + l.color + '"></span>' + esc(l.name) + (l.g ? ' ' + tipI(l.g, l.name) : '') + '<div class="small">' + (l.key === 'base' ? baseDesc() : esc(l.f || '')) + '</div></td><td>' + money(l.amt) + '</td></tr>'; }).join('');
@@ -853,7 +870,7 @@
     var keys = Object.keys(D.TIP_TERMS).sort(function (a, b) { return b.length - a.length; }).map(function (k) { return k.replace(/[.*+?^${}()|[\]\\\/]/g, '\\$&'); });
     return new RegExp('(^|[^A-Za-z0-9])(' + keys.join('|') + ')(?=$|[^A-Za-z0-9])', 'g');
   })();
-  var NO_TIP = 'script,style,option,select,textarea,button,a,.tip,.tipi,svg,h1,[data-notip],.tipbox';
+  var NO_TIP = 'script,style,option,select,textarea,button,a,.tip,.tipi,svg,h1,[data-notip],.tipbox,.cite,.exmenu';
   function tipify(root) {
     if (!root) return;
     var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: function (n) {
@@ -883,7 +900,7 @@
     var el = $('#glossUI'); if (!el) return;
     var chips = [['all', 'All'], ['truck', '🚚 Truck'], ['ocean', '🚢 Ocean'], ['air', '✈️ Air'], ['rail', '🚆 Rail'], ['term', '📘 Terms']];
     var keys = Object.keys(D.GLOSSARY).filter(function (k) {
-      var g = D.GLOSSARY[k]; if (S.gFilter === 'all') return true;
+      var g = D.GLOSSARY[k]; if (g.hide) return false; if (S.gFilter === 'all') return true;
       if (S.gFilter === 'term') return !g.neg; return g.modes.indexOf(S.gFilter) >= 0 && (g.neg || S.gFilter === 'term');
     }).sort(function (a, b) { var A = D.GLOSSARY[a], Bq = D.GLOSSARY[b]; return (A.neg ? 0 : 1) - (Bq.neg ? 0 : 1) || A.t.localeCompare(Bq.t); });
     el.innerHTML = '<div class="gchips" role="group" aria-label="Filter">' + chips.map(function (c) { return '<button type="button" class="gchip' + (S.gFilter === c[0] ? ' on' : '') + '" data-act="gfilter" data-v="' + c[0] + '" aria-pressed="' + (S.gFilter === c[0]) + '">' + c[1] + '</button>'; }).join('') + '</div>' +
@@ -896,25 +913,42 @@
   // CLASS EXAMPLES (W12, W13)
   // =====================================================================
   var EXAMPLES = {
-    w13ltl: { msg: 'W13 truck example: 2 boxes, 38″ × 36″ × 30″, 150 lb each → $150.00.', len: 'in', wt: 'lb', items: [[2, 38, 36, 30, 150]], mode: 'truck', carrier: 'class' },
-    w12truck: { msg: 'W12 truck example: 122 × 102 × 110 cm, 520 kg, class 70 → $405.43 with fuel.', len: 'cm', wt: 'kg', items: [[1, 122, 102, 110, 520]], mode: 'truck', carrier: 'w12', pallet: true },
-    w12truck1950: { msg: 'W12 truck example: 1,950 lb, billed at the 2,000 lb break → $671.78.', len: 'in', wt: 'lb', items: [[1, 48, 40, 48, 1950]], mode: 'truck', carrier: 'w12' },
-    w12air: { msg: 'W12 air example: YYZ → NRT, 520 kg → $1,570.40.', len: 'cm', wt: 'kg', items: [[1, 122, 102, 110, 520]], mode: 'air', carrier: 'classair', lane: 'w12' },
-    w12air900: { msg: 'W12 air example: 900 kg. The next break lowers the base but not the whole bill → $2,718.00.', len: 'cm', wt: 'kg', items: [[1, 100, 100, 100, 900]], mode: 'air', carrier: 'classair', lane: 'w12' },
-    w12air950: { msg: 'W12 air example: 950 kg, billed at 1,000 kg → $2,770.00.', len: 'cm', wt: 'kg', items: [[1, 100, 100, 100, 950]], mode: 'air', carrier: 'classair', lane: 'w12' },
-    w12ocean: { msg: 'W12 ocean example: 1.37 W/M with handling, CAF, BAF, OTHC, B/L and VGM → $268.30 (slide: $268.31).', len: 'cm', wt: 'kg', items: [[1, 122, 102, 110, 520]], mode: 'ocean', carrier: 'w12ocean' },
-    w13air1: { msg: 'W13 air handout example 1: 1 box, 43 kg → $307.25.', len: 'cm', wt: 'kg', items: [[1, 50, 50, 50, 43]], mode: 'air', carrier: 'classair', lane: 'p1' },
-    w13air2: { msg: 'W13 air handout example 2: 2 boxes, 52 lb each → $393.68.', len: 'in', wt: 'lb', items: [[2, 30, 30, 30, 52]], mode: 'air', carrier: 'classair', lane: 'p2' }
+    w13ltl: { g: 'truck', t: '2 boxes, 38″ × 36″ × 30″, 150 lb each', src: 'W13 LTL slides', ans: '$150.00', len: 'in', wt: 'lb', items: [[2, 38, 36, 30, 150]], mode: 'truck', carrier: 'class' },
+    w12truck: { g: 'truck', t: 'Pallet of auto parts, 520 kg, class 70', src: 'W12 slides 5–9', ans: '$405.43', len: 'cm', wt: 'kg', items: [[1, 122, 102, 110, 520]], mode: 'truck', carrier: 'w12', lane: 'c70', pallet: true },
+    w12truck1950: { g: 'truck', t: '1,950 lb of auto parts, next break pays', src: 'W12 slides 10–11', ans: '$671.78', len: 'in', wt: 'lb', items: [[1, 48, 40, 48, 1950]], mode: 'truck', carrier: 'w12', lane: 'c70' },
+    coffee: { g: 'truck', t: '3 boxes of coffeemakers, class 125', src: 'Class table handout', ans: '$562.49', len: 'in', wt: 'lb', items: [[3, 38, 36, 45, 160]], mode: 'truck', carrier: 'w12', lane: 'c125' },
+    hats: { g: 'truck', t: '2 pallets of hats, 1.2 × 1.2 × 1.6 m, class 175', src: 'Class table handout', ans: '$944.32', len: 'm', wt: 'kg', items: [[2, 1.2, 1.2, 1.6, 120]], mode: 'truck', carrier: 'w12', lane: 'c175' },
+    hwTruck: { g: 'truck', t: 'Pallet homework: 32 boxes of coffeemakers, 130 × 130 pallets', src: 'Pallet homework', ans: 'Check yours', len: 'cm', wt: 'kg', items: [[1, 130, 130, 150, 285], [1, 130, 130, 150, 225]], mode: 'truck', carrier: 'w12', lane: 'c125', pb: { bl: 55, bw: 40, bh: 45, bwt: 15, n: 32, pl: 130, pw: 130, ph: 15, pwt: 15, maxH: 160 } },
+    w12air: { g: 'air', t: 'YYZ → NRT, 520 kg', src: 'W12 slide 14', ans: '$1,570.40', len: 'cm', wt: 'kg', items: [[1, 122, 102, 110, 520]], mode: 'air', carrier: 'classair', lane: 'w12' },
+    w12air900: { g: 'air', t: '900 kg: stay at your weight', src: 'W12 slide 15', ans: '$2,718.00', len: 'cm', wt: 'kg', items: [[1, 100, 100, 100, 900]], mode: 'air', carrier: 'classair', lane: 'w12' },
+    w12air950: { g: 'air', t: '950 kg: declare 1,000 kg', src: 'W12 slide 15', ans: '$2,770.00', len: 'cm', wt: 'kg', items: [[1, 100, 100, 100, 950]], mode: 'air', carrier: 'classair', lane: 'w12' },
+    w13air1: { g: 'air', t: '1 box, 43 kg, 50 cm cube', src: 'W13 air handout, ex. 1', ans: '$307.25', len: 'cm', wt: 'kg', items: [[1, 50, 50, 50, 43]], mode: 'air', carrier: 'classair', lane: 'p1' },
+    w13air2: { g: 'air', t: '2 boxes, 52 lb each, 30″ cubes', src: 'W13 air handout, ex. 2', ans: '$393.68', len: 'in', wt: 'lb', items: [[2, 30, 30, 30, 52]], mode: 'air', carrier: 'classair', lane: 'p2' },
+    hwAir: { g: 'air', t: 'Pallet homework by air, YYZ → NRT', src: 'Pallet homework', ans: 'Check yours', len: 'cm', wt: 'kg', items: [[1, 130, 130, 150, 285], [1, 130, 130, 150, 225]], mode: 'air', carrier: 'classair', lane: 'w12', pb: { bl: 55, bw: 40, bh: 45, bwt: 15, n: 32, pl: 130, pw: 130, ph: 15, pwt: 15, maxH: 160 } },
+    w12ocean: { g: 'ocean', t: '1.37 W/M with BAF, CAF, OTHC, B/L, VGM', src: 'W12 slide 19', ans: '$268.30', len: 'cm', wt: 'kg', items: [[1, 122, 102, 110, 520]], mode: 'ocean', carrier: 'w12ocean' },
+    hwOcean: { g: 'ocean', t: 'Pallet homework by ocean (LCL)', src: 'Pallet homework', ans: 'Check yours', len: 'cm', wt: 'kg', items: [[1, 130, 130, 150, 285], [1, 130, 130, 150, 225]], mode: 'ocean', carrier: 'w12ocean', pb: { bl: 55, bw: 40, bh: 45, bwt: 15, n: 32, pl: 130, pw: 130, ph: 15, pwt: 15, maxH: 160 } }
   };
+  function renderExMenu() {
+    var el = $('#exList'); if (!el) return;
+    var groups = [['truck', '🚚 Truck (LTL)'], ['air', '✈️ Air'], ['ocean', '🚢 Ocean (LCL)']];
+    el.innerHTML = groups.map(function (g) {
+      return '<div class="exg exg-' + g[0] + '"><div class="exgh">' + g[1] + '</div>' + Object.keys(EXAMPLES).filter(function (k) { return EXAMPLES[k].g === g[0]; }).map(function (k) {
+        var x = EXAMPLES[k];
+        return '<button type="button" class="exitem" role="menuitem" data-act="loadex" data-v="' + k + '"><span class="ext">' + esc(x.t) + '</span><span class="exs">' + esc(x.src) + '</span><span class="exa">' + x.ans + '</span></button>';
+      }).join('') + '</div>';
+    }).join('');
+  }
   function loadEx(id) {
     var x = EXAMPLES[id]; if (!x) return;
     S.cargo = 'solid'; S.lenUnit = x.len; S.wtUnit = x.wt; S.weightPer = 'each'; S.stackable = false; S.extras = [];
     S.items = x.items.map(function (a) { return { qty: a[0], l: a[1], w: a[2], h: a[3], wt: a[4] }; });
     S.mode = x.mode; S.rule[x.mode] = D.RULES[x.mode].filter(function (r) { return r.def; })[0].id; S.applyLinear = true;
+    var menu = $('#exMenu'); if (menu) menu.open = false;
     if (x.lane) S.laneId[x.carrier] = x.lane;
     if (x.pallet) { S.pb = { lenUnit: 'cm', wtUnit: 'kg', bl: 40, bw: 30, bh: 30, bwt: 25, n: 20, pl: 122, pw: 102, ph: 20, pwt: 20, maxH: 150, rotate: true }; S.pbOpen = true; }
+    if (x.pb) { S.pb = Object.assign({ lenUnit: 'cm', wtUnit: 'kg', rotate: true }, x.pb); S.pbOpen = true; }
     renderCargo(); renderModes(); renderRules(); setCarrier(x.carrier, false); renderRates(); recalc();
-    toast('Loaded. ' + x.msg);
+    toast('Loaded: ' + x.t + ' (' + x.src + '). ' + (x.ans.charAt(0) === '$' ? 'The class answer is ' + x.ans + '.' : 'No answer key: compare the steps with your own work.'));
   }
 
   // =====================================================================
@@ -946,8 +980,15 @@
     recalc();
   }
   document.addEventListener('toggle', function (e) { if (e.target.id === 'pbBox') S.pbOpen = e.target.open; }, true);
-  var exSel = document.getElementById('exSel');
-  if (exSel) exSel.addEventListener('change', function () { if (exSel.value) { loadEx(exSel.value); exSel.value = ''; } });
+  document.addEventListener('click', function (e) { var m = $('#exMenu'); if (m && m.open && !e.target.closest('#exMenu')) m.open = false; });
+  document.addEventListener('keydown', function (e) {
+    var m = $('#exMenu'); if (!m || !m.open) return;
+    var items = $$('#exList .exitem'), i = items.indexOf(document.activeElement);
+    if (e.key === 'Escape') { m.open = false; $('#exMenu summary').focus(); e.preventDefault(); }
+    else if (e.key === 'ArrowDown') { (items[i + 1] || items[0]).focus(); e.preventDefault(); }
+    else if (e.key === 'ArrowUp') { (items[i - 1] || items[items.length - 1]).focus(); e.preventDefault(); }
+  });
+  document.addEventListener('toggle', function (e) { if (e.target.id === 'exMenu' && e.target.open) { var f = $('#exList .exitem'); if (f) setTimeout(function () { f.focus(); }, 0); } }, true);
   document.addEventListener('input', onEdit);
   document.addEventListener('change', onEdit);
 
@@ -966,6 +1007,7 @@
         S.items = plan.lines.map(function (l) { return { qty: l.qty, l: l.l, w: l.w, h: l.h, wt: l.wt }; });
         renderCargo(); toast('Your freight is now ' + (plan.pallets > 1 ? plan.pallets + ' pallets' : 'the pallet') + ' from the pallet plan.'); break;
       case 'gfilter': S.gFilter = a.dataset.v; renderGlossary(); return;
+      case 'loadex': loadEx(a.dataset.v); return;
       case 'cargo': S.cargo = a.dataset.v; renderCargo(); break;
       case 'addrow': var last = S.items[S.items.length - 1] || {}; S.items.push({ qty: 1, l: last.l || 48, w: last.w || 40, h: last.h || 48, wt: last.wt || 100 }); renderCargo(); break;
       case 'delrow': S.items.splice(i, 1); renderCargo(); break;
@@ -1025,5 +1067,5 @@
 
   // ---------- go ----------
   setCarrier(S.carrierId.truck, false);
-  renderCargo(); renderModes(); renderRules(); renderRates(); renderSources(); renderGlossary(); recalc(); initStepper(); selfCheck();
+  renderExMenu(); renderCargo(); renderModes(); renderRules(); renderRates(); renderSources(); renderGlossary(); recalc(); initStepper(); selfCheck();
 })();
