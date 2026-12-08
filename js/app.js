@@ -29,8 +29,10 @@
     custom: { truck: { type: 'lbft3', v: 10 }, air: { type: 'cm3kg', v: 6000 }, ocean: { type: 'kgm3', v: 1000 }, rail: { type: 'kgm3', v: 333.33 } },
     applyLinear: true,
     carrierId: { truck: 'class', air: 'ups', ocean: 'bench', rail: 'goodhope' },
-    laneId: {}, table: null, fuel: 0, acc: {}, accIn: {}, accOpt: {},
-    extras: []
+    laneId: {}, table: null, fuel: 0, acc: {}, accIn: {}, accOpt: {}, accMin: {},
+    extras: [],
+    pb: { lenUnit: 'cm', wtUnit: 'kg', bl: 40, bw: 30, bh: 30, bwt: 25, n: 20, pl: 122, pw: 102, ph: 20, pwt: 20, maxH: 150, rotate: true },
+    pbOpen: false, gFilter: 'all'
   };
   var R = {}; // latest results
 
@@ -48,6 +50,9 @@
   function getPath(path) { return path.split('.').reduce(function (o, p) { return o == null ? o : o[p]; }, S); }
   function setPath(path, v) { var ps = path.split('.'), o = S; for (var i = 0; i < ps.length - 1; i++) { if (o[ps[i]] == null) o[ps[i]] = {}; o = o[ps[i]]; } o[ps[ps.length - 1]] = v; }
   function curCarrier() { var l = D.CARRIERS[S.mode]; return l.filter(function (c) { return c.id === S.carrierId[S.mode]; })[0] || l[0]; }
+  function accList(car) { var lane = curLane(car); return (lane && lane.acc) || car.acc || []; }
+  function gKey(a) { return a.g || D.ACC_GLOSS[a.id] || null; }
+  function tipI(key, label) { var g = D.GLOSSARY[key]; return g ? '<button type="button" class="tipi" data-g="' + key + '" aria-label="What is ' + esc(label || g.full) + '?">i</button>' : ''; }
   function curLane(car) { if (!car.lanes) return null; return car.lanes.filter(function (l) { return l.id === S.laneId[car.id]; })[0] || car.lanes[0]; }
   function curRule() {
     var id = S.rule[S.mode];
@@ -113,7 +118,51 @@
       '</div><div class="cargo-row"><div><div class="scroll"><table class="items"><thead><tr><th>Pieces</th><th>Length (' + lu + ')</th><th>Width (' + lu + ')</th><th>Height (' + lu + ')</th><th>Weight ' + (S.weightPer === 'each' ? 'each' : 'for line') + ' (' + wu + ')</th><th class="x"><span class="sr">Remove</span></th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
       '<div class="toolbar"><button type="button" class="btn small" data-act="addrow">＋ Add a line</button></div>' +
       '<label class="check" style="margin-top:12px"><input type="checkbox" data-k="stackable"' + (S.stackable ? ' checked' : '') + '><span>Stackable: pieces can go two high in a trailer <span class="small">(used for the truck linear-foot check)</span></span></label>' +
-      '</div><div class="iso" id="iso"></div></div>';
+      '</div><div class="iso" id="iso"></div></div>' + palletUI();
+  }
+
+  function palletUI() {
+    var p = S.pb, b = 'pb.';
+    function f(k, label) { return '<label class="field"><span>' + label + '</span>' + numIn(b + k, p[k]) + '</label>'; }
+    return '<details class="more pallet" id="pbBox"' + (S.pbOpen ? ' open' : '') + '><summary>🧱 Pallet plan: stack boxes on a pallet (W12)</summary><div class="in">' +
+      '<p class="small">Type your boxes and pallet. This works out boxes per layer, layers, the pallet height and the weight, the same way as the W12 slides, then you can use the pallet as your freight.</p>' +
+      '<div class="units">' + sel('pb.lenUnit', 'Size unit', D.LEN_UNITS, p.lenUnit) + sel('pb.wtUnit', 'Weight unit', D.WT_UNITS, p.wtUnit) + '</div>' +
+      '<div class="pbgrid"><fieldset><legend>📦 Boxes</legend><div class="units">' + f('bl', 'Length') + f('bw', 'Width') + f('bh', 'Height') + f('bwt', 'Weight each') + f('n', 'How many boxes') + '</div></fieldset>' +
+      '<fieldset><legend>🪵 Empty pallet</legend><div class="units">' + f('pl', 'Length') + f('pw', 'Width') + f('ph', 'Height') + f('pwt', 'Weight') + f('maxH', 'Max loading height (with pallet)') + '</div></fieldset></div>' +
+      '<label class="check"><input type="checkbox" data-k="pb.rotate"' + (p.rotate ? ' checked' : '') + '><span>Boxes may be turned 90° on the pallet (they stay upright)</span></label>' +
+      '<div id="pbOut"></div></div></details>';
+  }
+
+  function updatePallet() {
+    var out = $('#pbOut'); if (!out) return;
+    var p = S.pb, plan = E.palletPlan(p), lu = D.SHORT[p.lenUnit], wu = D.SHORT[p.wtUnit];
+    if (!plan.ok) { out.innerHTML = '<div class="note warn">' + esc(plan.reason) + '</div>'; return; }
+    var first = plan.plans[0], last = plan.plans[plan.plans.length - 1];
+    var t = '<div class="pbsteps">' +
+      '<p><b>Length:</b> ' + na(num(p.pl)) + ' ÷ ' + na(plan.boxL) + ' = ' + nf(plan.fitL, 2) + ' → ' + plan.alongL + ' boxes &nbsp; <b>Width:</b> ' + na(num(p.pw)) + ' ÷ ' + na(plan.boxW) + ' = ' + nf(plan.fitW, 2) + ' → ' + plan.alongW + ' boxes' + (plan.rotated ? ' <span class="small">(boxes turned 90°)</span>' : '') + '</p>' +
+      '<p>So <b>' + plan.perLayer + ' boxes per layer</b>. Up to ' + plan.layersMax + ' layers fit under ' + na(num(p.maxH)) + ' ' + lu + ' (' + plan.perPallet + ' boxes per pallet).</p>' +
+      '<p>' + na(num(p.n), 0) + ' boxes ÷ ' + plan.perLayer + ' = ' + nf(num(p.n) / plan.perLayer, 2) + ' → <b>' + (plan.pallets > 1 ? plan.pallets + ' pallets' : first.layers + ' layers (' + first.layerList.join(', ') + ')') + '</b></p>' +
+      plan.plans.slice(0, 3).map(function (pl, i) {
+        return '<p>' + (plan.pallets > 1 ? 'Pallet ' + (i + 1) + ': ' : '') + '<b>Height</b> ' + na(num(p.ph)) + ' + (' + pl.layers + ' × ' + na(num(p.bh)) + ') = ' + na(pl.h) + ' ' + lu + ' ≤ ' + na(num(p.maxH)) + ' ' + lu + ' · <b>Weight</b> ' + na(num(p.pwt)) + ' + (' + na(num(p.bwt)) + ' × ' + pl.boxes + ') = ' + na(pl.wt) + ' ' + wu + '</p>';
+      }).join('') + (plan.pallets > 3 ? '<p class="small">…and ' + (plan.pallets - 3) + ' more.</p>' : '') +
+      '<p class="pbres">Your cargo: ' + plan.lines.map(function (l) { return (l.qty > 1 ? l.qty + ' × ' : '') + na(l.l) + ' × ' + na(l.w) + ' × ' + na(l.h) + ' ' + lu + ' / ' + na(l.wt) + ' ' + wu; }).join(' + ') + '</p></div>';
+    out.innerHTML = '<div class="pbwrap">' + palletSVG(p, plan, first) + t + '</div><div class="toolbar"><button type="button" class="btn primary small" data-act="pbuse">Use this as my freight ↑</button></div>';
+  }
+
+  function palletSVG(p, plan, pl) {
+    var W = 200, k = W / Math.max(num(p.pl), num(p.pw)), pw = num(p.pl) * k, ph = num(p.pw) * k, boxes = '';
+    for (var i = 0; i < plan.alongL; i++) for (var j = 0; j < plan.alongW; j++) boxes += '<rect x="' + (10 + i * plan.boxL * k).toFixed(1) + '" y="' + (24 + j * plan.boxW * k).toFixed(1) + '" width="' + (plan.boxL * k - 1.5).toFixed(1) + '" height="' + (plan.boxW * k - 1.5).toFixed(1) + '" rx="2" fill="#e6c08a" stroke="#7a5a32"/>';
+    var top = '<svg viewBox="0 0 ' + (pw + 20) + ' ' + (ph + 40) + '" role="img" aria-label="Top view: ' + plan.perLayer + ' boxes per layer"><text x="10" y="15" font-size="11" font-weight="800" fill="#0b1f3a">Top view: ' + plan.perLayer + ' per layer</text><rect x="10" y="24" width="' + pw.toFixed(1) + '" height="' + ph.toFixed(1) + '" fill="#b98a55" opacity=".35" stroke="#7a5a32"/>' + boxes + '</svg>';
+    var maxH = num(p.maxH), sk = 150 / maxH, side = '', y0 = 170;
+    side += '<rect x="20" y="' + (y0 - num(p.ph) * sk).toFixed(1) + '" width="120" height="' + (num(p.ph) * sk).toFixed(1) + '" fill="#b98a55" stroke="#7a5a32"/>';
+    for (var L = 0; L < pl.layers; L++) {
+      var yy = y0 - (num(p.ph) + (L + 1) * num(p.bh)) * sk, wfrac = pl.layerList[L] / plan.perLayer;
+      side += '<rect x="20" y="' + yy.toFixed(1) + '" width="' + (120 * wfrac).toFixed(1) + '" height="' + (num(p.bh) * sk - 1).toFixed(1) + '" fill="#e6c08a" stroke="#7a5a32"/><text x="148" y="' + (yy + num(p.bh) * sk / 2 + 4).toFixed(1) + '" font-size="10.5" font-weight="800" fill="#1c2b41">' + pl.layerList[L] + ' boxes</text>';
+    }
+    var my = y0 - maxH * sk;
+    side += '<line x1="12" x2="210" y1="' + my.toFixed(1) + '" y2="' + my.toFixed(1) + '" stroke="#c8102e" stroke-dasharray="4 3"/><text x="210" y="' + (my - 4).toFixed(1) + '" font-size="10" font-weight="800" fill="#c8102e" text-anchor="end">max ' + na(maxH) + '</text>';
+    var sv = '<svg viewBox="0 0 220 180" role="img" aria-label="Side view of the stacked pallet"><text x="20" y="12" font-size="11" font-weight="800" fill="#0b1f3a">Side view: ' + na(pl.h) + ' ' + D.SHORT[p.lenUnit] + ' tall</text>' + side + '</svg>';
+    return '<div class="pbsvg">' + top + sv + '</div>';
   }
 
   function looseUI() {
@@ -171,6 +220,7 @@
     }
     var iso = $('#iso');
     if (iso) iso.innerHTML = isoSVG();
+    updatePallet();
   }
 
   function isoSVG() {
@@ -257,8 +307,8 @@
     }
     var alt = u === 'lb' ? na(c.charge * E.LB, 1) + ' kg' : (u === 'kg' ? na(c.charge / E.LB, 1) + ' lb' : (c.high ? na(R.m.kg, 1) + ' kg' : nf(R.m.m3, 3) + ' m³'));
     var verdict = c.high
-      ? '<div class="verdict high"><span class="big" aria-hidden="true">🧱</span><span><b>High-density freight.</b> It uses up the carrier\'s weight allowance before its space, so you pay on the actual weight. Think concrete.</span></div>'
-      : '<div class="verdict low"><span class="big" aria-hidden="true">☁️</span><span><b>Low-density freight.</b> It takes more of the carrier\'s space than its weight would pay for, so you pay on the volume weight. Think pillows.</span></div>';
+      ? '<div class="verdict high"><span class="big" aria-hidden="true">🧱</span><span><b>High-density freight.</b> It uses up the carrier\'s weight allowance before its space, so you pay on the actual weight. Think concrete or steel sheet.</span></div>'
+      : '<div class="verdict low"><span class="big" aria-hidden="true">☁️</span><span><b>Low-density freight.</b> It takes more of the carrier\'s space than its weight would pay for, so you pay on the volume weight. Think pillows or ping pong balls.</span></div>';
     var left = '<div class="card"><h3>Actual weight vs volume weight</h3><div class="wbars">' +
       bar('act', lblA, c.actR, actTxt, actWin) + bar('vol', lblV, c.volR, volTxt, !actWin) + '</div>' + verdict +
       '<div class="chargebox"><span>Chargeable ' + (u === 'W/M' ? 'quantity' : 'weight') + '</span><b>' + fmtUnit(c.charge, u) + '</b><span>' + alt + (u === 'W/M' ? ' · revenue tons' : '') + '</span></div></div>';
@@ -316,18 +366,29 @@
     if (lane) S.laneId[car.id] = lane.id;
     S.table = clone(lane ? lane.table : car.table);
     S.fuel = car.fuel ? car.fuel.pct : 0;
-    S.acc = {}; S.accIn = {}; S.accOpt = {};
-    (car.acc || []).forEach(function (a) { if (a.type === 'input') S.accIn[a.id] = a.def || 0; if (a.type === 'storage') S.accIn[a.id] = 1; if (a.type === 'select') S.accOpt[a.id] = 0; });
+    initAcc(car);
     if (car.rule && S.rule[S.mode] !== car.rule) {
       S.rule[S.mode] = car.rule; renderRules();
       if (announce) { var r = D.RULES[S.mode].filter(function (x) { return x.id === car.rule; })[0]; toast('Step 3 now uses "' + r.name + '" to match this rate card.'); }
     }
   }
 
+  function initAcc(car) {
+    S.acc = {}; S.accIn = {}; S.accOpt = {}; S.accMin = {};
+    accList(car).forEach(function (a) {
+      if (a.type === 'input') S.accIn[a.id] = a.def || 0;
+      if (a.type === 'storage') S.accIn[a.id] = 1;
+      if (a.type === 'select') S.accOpt[a.id] = 0;
+      if (a.on) S.acc[a.id] = true;
+    });
+  }
+
   function autoLabel(i, b, basis) {
     var u = D.BASIS_UNIT[basis], next = S.table.breaks[i + 1], step = basis === 'wm' ? 0.01 : (basis === 'kg' ? 0.5 : 1);
     var from = num(b.from), to = next ? num(next.from) - step : null;
     function f(v) { return basis === 'wm' ? nf(v, 2) : na(v, 1); }
+    if (!from && !next) return 'Any ' + (basis === 'wm' ? 'quantity' : 'weight');
+    if (next && (basis === 'kg' || basis === 'wm')) return f(from) + ' to under ' + f(num(next.from)) + ' ' + u;
     return to != null && to >= from ? f(from) + '–' + f(to) + ' ' + u : f(from) + ' ' + u + ' and up';
   }
 
@@ -357,10 +418,12 @@
       (car.id !== 'other' ? '<button type="button" class="btn small" data-act="resettable">↺ Reset to the ' + (car.placeholder ? 'starting' : 'published') + ' table</button>' : '') + '</div>' +
       '<p class="small"><span class="pill y">billed rate</span> the break your weight falls in · <span class="pill g">cheaper</span> a heavier break that costs less · <span class="pill r">minimum</span> the minimum charge applies</p></div>';
 
-    h += '<h3 class="sub">⛽ Fuel surcharge</h3><div class="fuelrow"><label class="field"><span>Fuel % of base freight</span>' + numIn('fuel', S.fuel, ' step="0.1"') + '</label><p class="small">' + esc(car.fuel ? car.fuel.note : '') + '</p></div>';
+    var fuelKey = { truck: 'FUELTRUCK', ocean: 'BAF', air: 'FUELAIR', rail: 'FUELTRUCK' }[S.mode];
+    h += '<h3 class="sub">⛽ Fuel surcharge ' + tipI(fuelKey, 'a fuel surcharge') + '</h3><div class="fuelrow"><label class="field"><span>Fuel % of base freight</span>' + numIn('fuel', S.fuel, ' step="0.1"') + '</label><p class="small">' + esc(car.fuel ? car.fuel.note : '') + '</p></div>';
 
-    if ((car.acc || []).length) {
-      h += '<h3 class="sub">🧾 Accessorial charges' + (car.cur ? ' <span class="small">(' + car.cur + ')</span>' : '') + '</h3><p class="small">Tick what applies. ' + (S.mode === 'truck' ? 'Per-cwt charges use the actual weight, within the carrier\'s published minimum and maximum. ' : '') + 'Amounts show even when unticked, so you can compare.</p><div class="acc-list">' + car.acc.map(accRow).join('') + '</div>';
+    var accs = accList(car);
+    if (accs.length) {
+      h += '<h3 class="sub">🧾 Accessorial charges' + (car.cur ? ' <span class="small">(' + car.cur + ')</span>' : '') + '</h3><p class="small">Tick what applies. ' + (S.mode === 'truck' ? 'Per-cwt charges use the actual weight, within the carrier\'s published minimum and maximum. ' : '') + 'Amounts show even when unticked, so you can compare. Tap ⓘ to see what a charge is for and whether it can be negotiated.</p><div class="acc-list">' + accs.map(accRow).join('') + '</div>';
     }
     if (car.footnote) h += '<div class="note info">' + esc(car.footnote) + '</div>';
     h += '<h3 class="sub">➕ Other charges</h3><p class="small">Anything not listed: border services, special handling, a line from your quote.</p><div id="extras">' + S.extras.map(extraRow).join('') + '</div><div class="toolbar"><button type="button" class="btn small" data-act="addextra">＋ Add a charge</button></div>';
@@ -372,6 +435,8 @@
       case 'flat': return money(a.amt) + ' per shipment';
       case 'cwt': return money(a.rate) + ' per cwt' + (a.min ? ', min ' + money(a.min) : '') + (a.max ? ', max ' + money(a.max) : '');
       case 'pct': return a.pct + '% of base freight' + (a.min ? ', min ' + money(a.min) : '');
+      case 'perkg': return money(a.rate) + ' per billed kg' + (a.min ? ', min ' + money(a.min) : ', no minimum');
+      case 'perwm': return money(a.rate) + ' per W/M' + (a.min ? ', min ' + money(a.min) : '');
       case 'tier': return a.tiers.map(function (t) { return t.minFt + (t.maxFt ? ' to under ' + t.maxFt : '+') + ' ft: ' + money(t.amt); }).join(' · ');
       case 'select': return 'Pick your trade lane';
       case 'storage': return a.page || '';
@@ -381,11 +446,12 @@
   }
   function accRow(a) {
     var on = !!S.acc[a.id], extra = '';
-    if (a.type === 'input') extra = '<div class="extra"><span class="small">$</span>' + numIn('accIn.' + a.id, S.accIn[a.id], ' aria-label="' + esc(a.name) + ' amount"') + '<span class="small">' + esc(a.help || '') + '</span></div>';
+    if (a.type === 'input') extra = '<div class="extra"><span class="small">' + (a.basis === 'pct' ? '%' : '$') + '</span>' + numIn('accIn.' + a.id, S.accIn[a.id], ' aria-label="' + esc(a.name) + ' amount"') + '<span class="small">' + esc(a.help || '') + '</span>' +
+      (a.minIn ? '<span class="small">min $</span>' + numIn('accMin.' + a.id, S.accMin[a.id] || '', ' placeholder="none" aria-label="' + esc(a.name) + ' minimum"') : '') + '</div>';
     if (a.type === 'storage') extra = '<div class="extra"><span class="small">Days in storage</span>' + numIn('accIn.' + a.id, S.accIn[a.id], ' step="1" aria-label="Days in storage"') + '</div>';
     if (a.type === 'select') extra = '<div class="extra"><select data-k="accOpt.' + a.id + '" aria-label="' + esc(a.name) + ' trade">' + a.options.map(function (o, i) { return '<option value="' + i + '"' + (String(S.accOpt[a.id]) === String(i) ? ' selected' : '') + '>' + esc(o.label) + '</option>'; }).join('') + '</select></div>';
     return '<div class="acc' + (on ? ' on' : '') + '" id="acc-' + a.id + '"><input type="checkbox" id="cb-' + a.id + '" data-k="acc.' + a.id + '"' + (on ? ' checked' : '') + '>' +
-      '<label for="cb-' + a.id + '"><span class="nm">' + esc(a.name) + '</span> <span class="hint" id="hint-' + a.id + '" hidden></span><div class="rule">' + accRuleTxt(a) + (a.src ? ' ' + cite(a.src) : '') + (a.page && a.type !== 'storage' ? ' · ' + esc(a.page) : '') + '</div></label>' +
+      '<label for="cb-' + a.id + '"><span class="nm">' + esc(a.name) + '</span> ' + (gKey(a) ? tipI(gKey(a), a.name) : '') + ' <span class="hint" id="hint-' + a.id + '" hidden></span><div class="rule">' + accRuleTxt(a) + (a.src ? ' ' + cite(a.src) : '') + (a.page && a.type !== 'storage' ? ' · ' + esc(a.page) : '') + '</div></label>' +
       '<span class="amt" id="amt-' + a.id + '"></span>' + extra + '</div>';
   }
   function extraRow(x, i) {
@@ -421,9 +487,9 @@
       var mq = $('#rt-minq');
       if (mq) mq.innerHTML = r.minQtyApplied ? '<span class="pill r">minimum</span> billed as ' + nf(r.qRated, 2) + ' W/M' : '<span class="small">not reached</span>';
     }
-    (car.acc || []).forEach(function (a) {
+    accList(car).forEach(function (a) {
       var el = $('#amt-' + a.id); if (!el) return;
-      var amt = E.accAmount(a, R.ctx, S.accIn[a.id], S.accOpt[a.id]);
+      var amt = E.accAmount(a, R.ctx, S.accIn[a.id], S.accOpt[a.id], S.accMin[a.id]);
       el.innerHTML = S.acc[a.id] ? money(amt) : '<span class="small">' + money(amt) + '</span>';
       $('#acc-' + a.id).classList.toggle('on', !!S.acc[a.id]);
       var hint = $('#hint-' + a.id);
@@ -432,6 +498,27 @@
   }
   function fmtQ(q, basis) { return basis === 'wm' ? nf(q, 2) + ' W/M' : (basis === 'kg' ? na(q, 1) + ' kg' : na(q, 0) + ' lb'); }
   function rateTxt(rate, basis) { return basis === 'cwt' ? money(rate) + '/cwt' : (basis === 'wm' ? money(rate) + ' per W/M' : money(rate) + '/' + basis); }
+
+  // Show the arithmetic for one surcharge, like the W13 air handout: 45 kg × $0.15 = $6.75 < min $7.50 → $7.50
+  function accFormula(a, ctx, amt, userRate) {
+    var raw, f = '', ur = userRate != null ? userRate : S.accIn[a.id];
+    var plain = Object.assign({}, a, { min: 0, max: 0, minIn: false });
+    raw = E.accAmount(plain, ctx, ur, S.accOpt[a.id]);
+    var kg = ctx.billedKg != null ? ctx.billedKg : ctx.chargeKg, basis = a.type === 'input' ? a.basis : a.type, rate = a.type === 'input' ? num(ur) : (a.rate != null ? a.rate : a.pct);
+    if (a.type === 'flat' || basis === 'flat') return money(amt) + ' flat';
+    if (basis === 'cwt') f = na(ctx.actLb, 0) + ' lb × ' + money(rate) + ' ÷ 100';
+    else if (basis === 'pct') f = money(ctx.base) + ' × ' + na(rate, 2) + '%';
+    else if (basis === 'perkg') f = na(kg, 1) + ' kg × ' + money(rate);
+    else if (basis === 'perlb') f = na(kg / E.LB, 0) + ' lb × ' + money(rate);
+    else if (basis === 'perwm') f = nf(ctx.wm, 2) + ' W/M × ' + money(rate);
+    else if (a.type === 'select') { var o = a.options[S.accOpt[a.id] || 0]; f = nf(ctx.wm, 2) + ' W/M × ' + money(o ? o.rate : 0); }
+    else if (a.type === 'tier') return 'longest piece ' + nf(ctx.maxLenFt, 1) + ' ft → ' + money(amt);
+    else if (a.type === 'storage') return Math.max(1, Math.round(num(ur) || 1)) + ' day(s), ' + na(kg, 1) + ' kg × ' + money(a.rate) + ' a day, with minimums → ' + money(amt);
+    f += ' = ' + money(raw);
+    if (amt > raw + 0.004) f += ' < min ' + money(amt) + ', so the minimum applies';
+    else if (amt < raw - 0.004) f += ' > max, so ' + money(amt) + ' applies';
+    return f;
+  }
 
   // =====================================================================
   // RECALC
@@ -448,23 +535,43 @@
         c.charge = Math.max(c.actR, c.volR); c.chargeKg = Math.max(m.kg, c.volKg); c.chargeLb = c.chargeKg / E.LB; c.high = m.kg >= c.volKg;
       } else lin.applies = false;
     }
-    var car = curCarrier(), q = E.ratingQty(c, S.table.basis), r = E.rate(q, S.table);
-    var base = r.ok ? r.base : 0;
-    var ctx = { actLb: m.lb, chargeKg: c.chargeKg, chargeLb: c.chargeLb, wm: r.ok ? (S.table.basis === 'wm' ? r.qRated : c.charge) : 0, base: base, maxLenFt: m.maxLenIn / 12 };
-    var lines = [];
-    if (r.ok) lines.push({ key: 'base', name: 'Base freight', amt: base, color: '#0b1f3a' });
-    var fuelAmt = E.money(base * num(S.fuel) / 100);
-    if (num(S.fuel)) lines.push({ key: 'fuel', name: 'Fuel surcharge (' + na(num(S.fuel), 2) + '%)', amt: fuelAmt, color: '#e39a0b' });
-    var pi = 0;
-    (car.acc || []).forEach(function (a) { if (S.acc[a.id]) lines.push({ key: a.id, name: a.name, amt: E.accAmount(a, ctx, S.accIn[a.id], S.accOpt[a.id]), color: PALETTE[pi++ % PALETTE.length] }); });
-    S.extras.forEach(function (x, i) {
-      var amt = E.accAmount({ type: 'input', basis: x.basis }, ctx, x.amt);
-      if (amt) lines.push({ key: 'x' + i, name: x.name || 'Other charge', amt: amt, color: '#8a97a8' });
-    });
-    var total = lines.reduce(function (s, l) { return s + l.amt; }, 0);
-    R = { G: G, m: m, ruleObj: ruleObj, spec: spec, ruleKg: E.ruleKgPerM3(spec), c: c, lin: lin, car: car, q: q, r: r, ctx: ctx, lines: lines, total: E.money(total), cur: car.cur };
+    var car = curCarrier(), q = E.ratingQty(c, S.table.basis), r = E.rate(q, S.table), basis = S.table.basis;
+    var accs = accList(car), fuelPct = num(S.fuel);
+    // Price everything that rides on top of the base freight, for one way of billing (option o).
+    function priceOption(o, base) {
+      var billedKg = basis === 'kg' ? o.weight : (basis === 'wm' ? c.chargeKg : o.weight * E.LB);
+      var ctx = { actLb: m.lb, chargeKg: c.chargeKg, chargeLb: c.chargeLb, billedKg: billedKg, billedLb: billedKg / E.LB,
+        wm: basis === 'wm' ? o.weight : c.charge, base: base, maxLenFt: m.maxLenIn / 12 };
+      var lines = [], pi = 0;
+      if (fuelPct) lines.push({ key: 'fuel', name: 'Fuel surcharge (' + na(fuelPct, 2) + '%)', amt: E.money(base * fuelPct / 100), color: '#e39a0b', f: money(base) + ' × ' + na(fuelPct, 2) + '%' });
+      accs.forEach(function (a) {
+        if (!S.acc[a.id]) return;
+        var amt = E.accAmount(a, ctx, S.accIn[a.id], S.accOpt[a.id], S.accMin[a.id]);
+        lines.push({ key: a.id, g: gKey(a), name: a.name, amt: amt, color: PALETTE[pi++ % PALETTE.length], f: accFormula(a, ctx, amt) });
+      });
+      S.extras.forEach(function (x, i) {
+        var xa = { type: 'input', basis: x.basis }, amt = E.accAmount(xa, ctx, x.amt);
+        if (amt) lines.push({ key: 'x' + i, name: x.name || 'Other charge', amt: amt, color: '#8a97a8', f: accFormula(xa, ctx, amt, x.amt) });
+      });
+      return { extras: E.money(lines.reduce(function (t, l) { return t + l.amt; }, 0)), lines: lines, ctx: ctx };
+    }
+    var B = null, ctx = priceOption({ weight: q, charge: 0 }, 0).ctx, lines = [], total = 0;
+    if (r.ok) {
+      B = E.billOptions(r, priceOption);
+      var best = B.best;
+      r.best = best.o; r.base = best.base; r.nwbUsed = best.o.i !== r.idx; r.minApplies = best.base > best.o.charge + 1e-9;
+      ctx = priceOption(best.o, best.base).ctx;
+      lines = [{ key: 'base', name: 'Base freight', amt: best.base, color: '#0b1f3a' }].concat(best.lines);
+      total = best.total;
+      B.breakEven = E.breakEvenTotal(r, priceOption);
+      var diffX = B.next ? (B.next.extras - B.actual.extras) - (B.next.base - B.actual.base) * fuelPct / 100 : 0;
+      B.weightExtras = Math.abs(diffX) > 0.004; // surcharges that grow with the billed weight
+    }
+    R = { G: G, m: m, ruleObj: ruleObj, spec: spec, ruleKg: E.ruleKgPerM3(spec), c: c, lin: lin, car: car, q: q, r: r, B: B, ctx: ctx, lines: lines, total: E.money(total), cur: car.cur };
     updateCargoOut(G); updateCompare(m); updateCharge(); updateRates(); updateBill();
     var ce = $('#customEq'); if (ce) ce.textContent = ruleEq({ type: S.custom[S.mode].type, v: num(S.custom[S.mode].v) });
+    tipify($('#main'));
+    if (tipTarget && !document.body.contains(tipTarget)) hideTip();
   }
 
   // =====================================================================
@@ -483,14 +590,15 @@
     var top = '<div class="total"><div class="lbl2">' + D.MODES[S.mode].icon + ' Estimated total · ' + esc(R.car.name.split(' ·')[0]) + '</div><b>' + money(R.total) + curTag + '</b><div class="per">' + per.map(function (p) { return '<span>' + p + '</span>'; }).join('') + '</div>' +
       (R.car.placeholder ? '<p class="small" style="color:#ffd7a8;margin:10px 0 0">⚠️ Uses placeholder base rates. Type your quote in Step 4.</p>' : '') + '</div>';
 
-    var rows = R.lines.map(function (l) { return '<tr><td><span class="dot" style="background:' + l.color + '"></span>' + esc(l.name) + (l.key === 'base' ? '<div class="small">' + baseDesc() + '</div>' : '') + '</td><td>' + money(l.amt) + '</td></tr>'; }).join('');
+    var rows = R.lines.map(function (l) { return '<tr><td><span class="dot" style="background:' + l.color + '"></span>' + esc(l.name) + (l.g ? ' ' + tipI(l.g, l.name) : '') + '<div class="small">' + (l.key === 'base' ? baseDesc() : esc(l.f || '')) + '</div></td><td>' + money(l.amt) + '</td></tr>'; }).join('');
     var stack = '<div class="stack" role="img" aria-label="Share of each charge">' + R.lines.map(function (l) { return R.total ? '<i style="width:' + (l.amt / R.total * 100).toFixed(2) + '%;background:' + l.color + '" title="' + esc(l.name) + ': ' + money(l.amt) + '"></i>' : ''; }).join('') + '</div>';
     var bd = '<div class="card">' + stack + '<table class="breakdown">' + rows + '<tr class="sum"><td><b>Total</b></td><td>' + money(R.total) + (cur ? ' ' + cur : '') + '</td></tr></table></div>';
 
     var h = '<div class="bill-top">' + top + bd + '</div>';
     h += nwbCard();
     h += '<div class="chartwrap card"><h3>📈 Charge by weight: where the breaks pay off</h3>' + chartSVG() +
-      '<div class="legend"><span><i style="background:#c8102e"></i>What you pay (with the minimum and next-break rule)</span><span><i style="background:#8a97a8"></i>Rate of the bracket alone</span><span><i style="background:#9fe0c0;height:10px"></i>Zone where the next break is cheaper</span></div></div>';
+      (R.B && R.B.weightExtras && baseOnlyBest().i !== R.r.best.i ? '<div class="note info">The red line is base freight only. Here the next break lowers the base freight, but surcharges charged per billed kg make the whole bill higher, so the bill stays at your weight.</div>' : '') +
+      '<div class="legend"><span><i style="background:#c8102e"></i>Base freight you pay (minimum and next-break rule)</span><span><i style="background:#8a97a8"></i>Rate of the bracket alone</span><span><i style="background:#9fe0c0;height:10px"></i>Zone where the next break is cheaper</span></div></div>';
     h += '<h3 class="sub">🧮 Worked steps</h3><ol class="steps">' + buildSteps().map(function (s) {
       return '<li class="' + (s.key ? 'key' : '') + '"><span class="sn">' + (s.n ? 'Step<b>' + s.n + '</b>' : '<b>' + s.icon + '</b>') + '</span><div><h4>' + s.title + '</h4><div class="math">' + s.math + '</div>' + (s.why ? '<p class="why">' + s.why + '</p>' : '') + '</div></li>';
     }).join('') + '</ol>';
@@ -505,21 +613,25 @@
     return (r.nwbUsed ? 'Rated at the next weight break: ' : '') + fmtQ(b.weight, t.basis) + ' × ' + rateTxt(b.rate, t.basis);
   }
 
+  function baseOnlyBest() { var r = R.r, b = r.options[0]; r.options.forEach(function (o) { if (o.charge < b.charge - 1e-9) b = o; }); return b; }
   function nwbCard() {
-    var r = R.r, t = S.table, n = r.next, u = D.BASIS_UNIT[t.basis];
-    if (!n) return '<div class="nwbcard no" style="margin-top:16px"><h3>📉 Next weight break</h3><p>Your ' + fmtQ(r.qRated, t.basis) + ' is already in the heaviest bracket of this table, so there is no higher break to check.</p></div>';
-    var be = n.breakEven;
-    var verdictTxt = n.cheaper
-      ? '<b>Yes: billing at ' + fmtQ(n.from, t.basis) + ' saves ' + money(n.saving) + '.</b> The carrier bills the lower charge, so the extra ' + fmtQ(n.freeCapacity, t.basis) + ' is free space you have already paid for.'
-      : '<b>No: it costs ' + money(n.charge - r.atActual) + ' more.</b> Billing at the next break only pays off from about ' + fmtQ(be, t.basis) + '.';
-    var h = '<div class="nwbcard' + (n.cheaper ? '' : ' no') + '" style="margin-top:16px"><h3>📉 Is the next weight break cheaper?</h3><p>' + verdictTxt + '</p><div class="row">' +
-      kv('At your weight', fmtQ(r.qRated, t.basis) + ' × ' + rateTxt(r.breaks[r.idx].rate, t.basis), money(r.atActual)) +
-      kv('At the next break', fmtQ(n.from, t.basis) + ' × ' + rateTxt(n.rate, t.basis), money(n.charge)) +
-      kv('Break-even weight', 'above this, the next break is cheaper', fmtQ(be, t.basis)) +
+    var r = R.r, t = S.table, n = r.next, B = R.B;
+    if (!n || !B || !B.next) return '<div class="nwbcard no" style="margin-top:16px"><h3>📉 Next weight break</h3><p>Your ' + fmtQ(r.qRated, t.basis) + ' is already in the heaviest bracket of this table, so there is no higher break to check.</p></div>';
+    var act = B.actual, nx = B.next, moved = B.best.o.i !== r.idx, be = B.breakEven;
+    var verdictTxt;
+    if (moved) verdictTxt = '<b>Yes: billing at ' + fmtQ(B.best.o.weight, t.basis) + ' saves ' + money(act.total - B.best.total) + ' on the whole bill.</b> The extra ' + fmtQ(B.best.o.weight - r.qRated, t.basis) + ' is space you have already paid for.';
+    else if (nx.base < act.base - 1e-9) verdictTxt = '<b>Not this time.</b> The base freight is ' + money(act.base - nx.base) + ' cheaper at ' + fmtQ(n.from, t.basis) + ', but the surcharges charged on the extra weight add ' + money(nx.extras - act.extras) + ', so the whole bill is ' + money(nx.total - act.total) + ' more. Stay at ' + fmtQ(r.qRated, t.basis) + '.';
+    else verdictTxt = '<b>No: it costs ' + money(nx.total - act.total) + ' more.</b>' + (be ? ' Billing at the next break only pays off from about ' + fmtQ(be, t.basis) + '.' : '');
+    var showTot = B.weightExtras || act.extras > 0;
+    var h = '<div class="nwbcard' + (moved ? '' : ' no') + '" style="margin-top:16px"><h3>📉 Is the next weight break cheaper?</h3><p>' + verdictTxt + '</p><div class="row">' +
+      kv('At your weight', fmtQ(r.qRated, t.basis) + ' × ' + rateTxt(r.breaks[r.idx].rate, t.basis) + (showTot ? ' · whole bill ' + money(act.total) : ''), money(act.base)) +
+      kv('At the next break', fmtQ(n.from, t.basis) + ' × ' + rateTxt(n.rate, t.basis) + (showTot ? ' · whole bill ' + money(nx.total) : ''), money(nx.base)) +
+      kv('Break-even weight', be ? 'above this, the next break is cheaper' + (B.weightExtras ? ' (whole bill)' : '') : 'the next break never pays off here', be ? fmtQ(be, t.basis) : '–') +
       '</div>';
-    h += '<details class="more"><summary>🤔 Should I over-declare the weight to get the cheaper rate?</summary><div class="in"><p>No. Declare the true weight. Weight-break tariffs already let the carrier bill the lower charge at the heavier break: the missing weight is called <b>deficit weight</b>. ' +
-      (n.cheaper ? 'Here, any shipment from ' + fmtQ(be, t.basis) + ' up to ' + fmtQ(n.from, t.basis) + ' costs the same ' + money(n.charge) + ', so the smart move is to <b>add more product</b>, up to ' + fmtQ(n.freeCapacity, t.basis) + ', not to change the paperwork.' : 'Check that your invoice applied it.') +
-      '</p><p class="small">A wrong weight on the bill of lading can also mean re-weigh and inspection fees, and safety problems when freight is loaded.</p></div></details></div>';
+    h += '<details class="more"><summary>🤔 Can I declare a higher weight to get the cheaper rate?</summary><div class="in"><p>Yes, the chargeable weight. The W12 slides call this <b>declaring a higher chargeable weight</b>: you are billed at the next break\'s weight and rate because the tariff allows it. The gap is called <b>deficit weight</b>. ' +
+      (moved ? 'Here, anything from about ' + fmtQ(be || r.qRated, t.basis) + ' up to ' + fmtQ(B.best.o.weight, t.basis) + ' costs the same, so you could even <b>add product</b> for free.' : '') +
+      '</p><p>What you must not change is the <b>actual weight</b> on the bill of lading. Carriers re-weigh freight, and a wrong weight brings reweigh fees and safety problems.</p>' +
+      (B.weightExtras ? '<p class="small">Watch per-kg surcharges: they are charged on the declared weight too, so compare whole bills, as on W12 slide 15.</p>' : '') + '</div></details></div>';
     return h;
   }
   function niceStep(x) { if (!(x > 0)) return 1; var p = Math.pow(10, Math.floor(Math.log10(x))), f = x / p; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * p; }
@@ -589,24 +701,40 @@
       s1 = na(num(L.qty), 3) + ' ' + D.SHORT[L.volUnit] + ' = ' + nf(m.m3, 3) + ' m³ of loose ' + (S.cargo === 'liquid' ? 'liquid' : 'bulk cargo');
     }
     out.push({ n: 1, title: 'Calculate the cubic measurement', math: s1, why: G.packed ? 'Liquids and bulk are rated on the space their packages take: ' + G.packed.count + ' × ' + esc(G.pack.name) + '.' : '' });
-    // Step 2: convert to the rule's volume unit
-    var s2, why2 = '';
+    // Step 2: convert to the rule's volume unit (CIFFA conversion factors)
+    var s2, why2 = 'Conversion factors from the CIFFA chart in the W12 slides.', isItems = m.kind === 'items', v3 = isItems ? na(m.volU3, 3) + ' ' + lu + '³' : nf(m.m3, 3) + ' m³';
+    var inAltUsed = spec.type === 'cm3kg' && spec.inAlt && lu === 'in';
     if (spec.type === 'lbft3') {
-      s2 = (lu === 'in' ? na(m.in3, 0) + ' in³ ÷ 1,728' : (lu === 'ft' ? na(m.ft3, 2) + ' ft³' : (m.kind === 'items' ? na(m.volU3, 3) + ' ' + lu + '³' : nf(m.m3, 3) + ' m³') + ' ÷ ' + (m.kind === 'items' && lu === 'cm' ? '28,316.85' : (m.kind === 'items' && lu === 'mm' ? '28,316,846.6' : '0.0283168')))) + ' = ' + nf(m.ft3, 2) + ' ft³';
-      why2 = '1 ft³ = 1,728 in³ (12 × 12 × 12).';
+      if (lu === 'in') { s2 = na(m.in3, 0) + ' in³ ÷ 1,728 = ' + nf(m.ft3, 2) + ' ft³'; why2 = '1 ft³ = 1,728 in³ (12 × 12 × 12).'; }
+      else if (lu === 'ft') s2 = nf(m.ft3, 2) + ' ft³ (already in feet)';
+      else if (lu === 'cm') s2 = na(m.cm3, 0) + ' cm³ ÷ 28,316.847 = ' + nf(m.ft3, 3) + ' ft³';
+      else if (lu === 'mm') s2 = v3 + ' ÷ 1,000 = ' + na(m.cm3, 0) + ' cm³ ÷ 28,316.847 = ' + nf(m.ft3, 3) + ' ft³';
+      else s2 = nf(m.m3, 4) + ' m³ × 35.3147 = ' + nf(m.ft3, 3) + ' ft³';
     } else if (spec.type === 'cm3kg') {
-      s2 = lu === 'cm' ? na(m.cm3, 0) + ' cm³ (already in cm)' : nf(m.m3, 4) + ' m³ × 1,000,000 = ' + na(m.cm3, 0) + ' cm³';
+      if (inAltUsed) { s2 = na(m.in3, 0) + ' in³ (the class divides inches by 366 instead of converting to cm³)'; why2 = '1 kg per 6,000 cm³ is the same as 1 kg per 366 in³.'; }
+      else if (lu === 'cm') s2 = na(m.cm3, 0) + ' cm³ (already in cm)';
+      else if (lu === 'in') s2 = na(m.in3, 0) + ' in³ × 16.3871 = ' + na(m.cm3, 0) + ' cm³';
+      else if (lu === 'ft') s2 = nf(m.ft3, 3) + ' ft³ × 28,316.847 = ' + na(m.cm3, 0) + ' cm³';
+      else if (lu === 'mm') s2 = v3 + ' ÷ 1,000 = ' + na(m.cm3, 0) + ' cm³';
+      else s2 = nf(m.m3, 4) + ' m³ × 1,000,000 = ' + na(m.cm3, 0) + ' cm³';
     } else if (spec.type === 'in3lb' || spec.type === 'in3kg') {
-      s2 = lu === 'in' ? na(m.in3, 0) + ' in³ (already in inches)' : nf(m.m3, 4) + ' m³ ÷ 0.000016387 = ' + na(m.in3, 0) + ' in³';
+      if (lu === 'in') s2 = na(m.in3, 0) + ' in³ (already in inches)';
+      else if (lu === 'cm') s2 = na(m.cm3, 0) + ' cm³ ÷ 16.3871 = ' + na(m.in3, 0) + ' in³';
+      else if (lu === 'ft') s2 = nf(m.ft3, 3) + ' ft³ × 1,728 = ' + na(m.in3, 0) + ' in³';
+      else s2 = nf(m.m3, 4) + ' m³ × 61,023.744 = ' + na(m.in3, 0) + ' in³';
     } else {
-      s2 = (lu === 'm' ? '' : (m.kind === 'items' ? na(m.volU3, 2) + ' ' + lu + '³ = ' : '')) + nf(m.m3, 3) + ' m³';
-      why2 = '1 m³ = 35.3147 ft³ = 1,000 L.';
+      if (lu === 'm' || !isItems) s2 = nf(m.m3, 3) + ' m³';
+      else if (lu === 'cm') s2 = na(m.cm3, 0) + ' cm³ ÷ 1,000,000 = ' + nf(m.m3, 3) + ' m³';
+      else if (lu === 'in') s2 = na(m.in3, 0) + ' in³ ÷ 61,023.744 = ' + nf(m.m3, 3) + ' m³';
+      else if (lu === 'ft') s2 = nf(m.ft3, 3) + ' ft³ ÷ 35.3147 = ' + nf(m.m3, 3) + ' m³';
+      else s2 = v3 + ' = ' + nf(m.m3, 3) + ' m³';
     }
-    out.push({ n: 2, title: 'Convert to ' + ({ lbft3: 'cubic feet', cm3kg: 'cubic centimetres', in3lb: 'cubic inches', in3kg: 'cubic inches', kgm3: 'cubic metres' }[spec.type]), math: s2, why: why2 });
+    out.push({ n: 2, title: 'Convert to ' + (inAltUsed ? 'cubic inches' : { lbft3: 'cubic feet', cm3kg: 'cubic centimetres', in3lb: 'cubic inches', in3kg: 'cubic inches', kgm3: 'cubic metres' }[spec.type]), math: s2, why: why2 });
     // Step 3: apply density factor
     var s3, why3 = '';
     var vRaw = u === 'lb' ? c.volLb : c.volKg;
     if (spec.type === 'lbft3') s3 = nf(m.ft3, 2) + ' ft³ × ' + na(spec.v, 3) + ' lb/ft³ = ' + na(m.ft3 * spec.v, 2) + ' lb';
+    else if (inAltUsed) s3 = na(m.in3, 0) + ' in³ ÷ ' + na(spec.inAlt, 0) + ' = ' + na(m.in3 / spec.inAlt, 2) + ' kg';
     else if (spec.type === 'cm3kg') s3 = na(m.cm3, 0) + ' cm³ ÷ ' + na(spec.v, 0) + ' = ' + na(m.cm3 / spec.v, 3) + ' kg';
     else if (spec.type === 'in3lb') s3 = na(m.in3, 0) + ' in³ ÷ ' + na(spec.v, 0) + ' = ' + na(m.in3 / spec.v, 2) + ' lb';
     else if (spec.type === 'in3kg') s3 = na(m.in3, 0) + ' in³ ÷ ' + na(spec.v, 0) + ' = ' + na(m.in3 / spec.v, 3) + ' kg';
@@ -621,10 +749,15 @@
     var wu = G.wtUnit ? D.SHORT[G.wtUnit] : 'kg';
     var actExpr = '';
     if (m.kind === 'items' && S.cargo === 'solid') {
-      actExpr = S.items.filter(function (it) { return num(it.qty); }).map(function (it) { return S.weightPer === 'each' ? na(num(it.wt)) + ' ' + wu + ' × ' + na(num(it.qty), 0) : na(num(it.wt)) + ' ' + wu; }).join(' + ');
-      if (wu !== (u === 'kg' ? 'kg' : 'lb') || u === 'W/M') actExpr += ' = ' + na(m.kg, 2) + ' kg';
-    } else actExpr = na(m.kg, 2) + ' kg gross';
-    if (u === 'lb') s4 = 'Actual: ' + actExpr + ' = ' + na(c.actR, 0) + ' lb. &nbsp; ' + na(c.volR, 0) + ' lb ' + (c.volR > c.actR ? '>' : (c.volR < c.actR ? '<' : '=')) + ' ' + na(c.actR, 0) + ' lb';
+      var its = S.items.filter(function (it) { return num(it.qty); });
+      actExpr = its.map(function (it) { return S.weightPer === 'each' && num(it.qty) > 1 ? na(num(it.wt)) + ' ' + wu + ' × ' + na(num(it.qty), 0) : na(num(it.wt)) + ' ' + wu; }).join(' + ');
+      var tot = its.length > 1 || (S.weightPer === 'each' && its.some(function (it) { return num(it.qty) > 1; }));
+      if (u === 'lb' && wu !== 'lb') actExpr += (tot && wu === 'kg' ? ' = ' + na(m.kg, 2) + ' kg' : '') + (wu === 'kg' ? ' × 2.20462' : ' = ' + na(m.kg, 2) + ' kg × 2.20462') + ' = ' + na(m.lb, 2) + ' lb';
+      else if (u === 'kg' && wu !== 'kg') actExpr += (tot && wu === 'lb' ? ' = ' + na(m.lb, 2) + ' lb' : '') + ' ÷ 2.20462 = ' + na(m.kg, 2) + ' kg';
+      else if (u === 'W/M' && wu !== 'kg') actExpr += ' = ' + na(m.kg, 2) + ' kg';
+      else if (u === 'W/M' && tot) actExpr += ' = ' + na(m.kg, 2) + ' kg';
+    } else actExpr = na(m.kg, 2) + ' kg gross' + (u === 'lb' ? ' × 2.20462 = ' + na(m.lb, 2) + ' lb' : '');
+    if (u === 'lb') s4 = 'Actual: ' + actExpr + ' → ' + na(c.actR, 0) + ' lb. &nbsp; ' + na(c.volR, 0) + ' lb ' + (c.volR > c.actR ? '>' : (c.volR < c.actR ? '<' : '=')) + ' ' + na(c.actR, 0) + ' lb';
     else if (u === 'kg') s4 = 'Actual: ' + actExpr + ' → ' + na(c.actR, 1) + ' kg. &nbsp; Volume ' + na(c.volR, 1) + ' kg ' + (c.volR > c.actR ? '>' : (c.volR < c.actR ? '<' : '=')) + ' actual ' + na(c.actR, 1) + ' kg';
     else s4 = 'Weight: ' + actExpr + ' ÷ ' + na(R.ruleKg, 2) + ' = ' + nf(c.wmWt, 3) + ' → ' + nf(c.actR, 2) + ' W/M. &nbsp; Measure ' + nf(c.volR, 2) + ' W/M ' + (c.volR > c.actR ? '>' : (c.volR < c.actR ? '<' : '=')) + ' weight ' + nf(c.actR, 2) + ' W/M';
     out.push({ n: 4, title: 'Compare volume weight to actual weight', math: s4 });
@@ -641,18 +774,26 @@
     // Step 6: minimum
     var s6 = r.minCharge ? (r.atActual < r.minCharge - 1e-9 ? 'No: ' + money(r.atActual) + ' < ' + money(r.minCharge) + ' minimum → <b>the minimum applies</b>' : 'Yes: ' + money(r.atActual) + ' > ' + money(r.minCharge) + ' minimum') : (t.minQty ? 'This table sets a minimum quantity (' + nf(t.minQty, 2) + ' W/M) instead of a minimum charge.' : 'This table has no minimum charge.');
     out.push({ n: 6, title: 'Check the minimum', math: s6 });
-    // Step 7: next weight break
-    var s7, why7 = '';
-    if (r.next) {
-      s7 = fmtQ(r.next.from, t.basis) + ' × ' + money(r.next.rate) + (t.basis === 'cwt' ? ' ÷ 100' : '') + ' = ' + money(r.next.charge) + ' → ' + (r.next.cheaper ? '<b>cheaper by ' + money(r.next.saving) + ', so rate it at the NWB (' + fmtQ(r.next.from, t.basis) + ')</b>' : 'not cheaper, keep ' + money(r.atActual));
-      if (r.nwbUsed && r.minApplies) why7 = 'Cheaper, but still under the ' + money(r.minCharge) + ' minimum, so the minimum is billed.';
-      else if (r.nwbUsed && r.best.i !== r.next.i) why7 = 'An even heavier break is cheaper still: ' + fmtQ(r.best.weight, t.basis) + ' at ' + money(r.best.charge) + '.';
-      else why7 = 'Break-even: ' + fmtQ(r.next.breakEven, t.basis) + ' (' + fmtQ(r.next.from, t.basis) + ' × ' + money(r.next.rate) + ' ÷ ' + money(rb.rate) + ').';
+    // Step 7: next weight break (compares whole bills when surcharges grow with the billed weight)
+    var s7, why7 = '', B = R.B;
+    if (r.next && B && B.next) {
+      var baseCheaper = B.next.base < B.actual.base - 1e-9, moved = r.nwbUsed;
+      s7 = fmtQ(r.next.from, t.basis) + ' × ' + money(r.next.rate) + (t.basis === 'cwt' ? ' ÷ 100' : '') + ' = ' + money(r.next.charge);
+      if (B.weightExtras && baseCheaper) {
+        s7 += ' base (' + money(B.actual.base - B.next.base) + ' cheaper). Whole bill: ' + money(B.next.total) + ' at ' + fmtQ(r.next.from, t.basis) + ' vs ' + money(B.actual.total) + ' at ' + fmtQ(r.qRated, t.basis) + ' → ' +
+          (moved ? '<b>declare ' + fmtQ(r.best.weight, t.basis) + '</b>' : '<b>stay at ' + fmtQ(r.qRated, t.basis) + '</b>');
+        why7 = 'The surcharges are charged per kg on the declared weight, so the whole bill decides, as on W12 slide 15.';
+      } else {
+        s7 += ' → ' + (baseCheaper ? '<b>cheaper by ' + money(r.next.saving) + ', so rate it at the NWB (' + fmtQ(r.next.from, t.basis) + ')</b>' : 'not cheaper, keep ' + money(r.atActual));
+        if (moved && r.minApplies) why7 = 'Cheaper, but still under the ' + money(r.minCharge) + ' minimum, so the minimum is billed.';
+        else if (moved && r.best.i !== r.next.i) why7 = 'An even heavier break is cheaper still: ' + fmtQ(r.best.weight, t.basis) + ' at ' + money(r.best.charge) + '.';
+        else why7 = 'Break-even: ' + fmtQ(r.next.breakEven, t.basis) + ' (' + fmtQ(r.next.from, t.basis) + ' × ' + money(r.next.rate) + ' ÷ ' + money(rb.rate) + ').';
+      }
     } else s7 = 'There is no higher weight break in this table.';
     out.push({ n: 7, title: 'Check the next higher weight break', math: s7, why: why7 });
     // Step 8: extras
     var extras = R.lines.filter(function (l) { return l.key !== 'base'; });
-    out.push({ n: 8, title: 'Add the extra charges', math: extras.length ? extras.map(function (l) { return esc(l.name) + ' ' + money(l.amt); }).join(' + ') + ' = ' + money(extras.reduce(function (s, l) { return s + l.amt; }, 0)) : 'None selected. Fuel and accessorials are usually extra, so ask for an all-in rate.', why: 'Base freight covers dock-to-dock service. Fuel, border services and special handling are on top.' });
+    out.push({ n: 8, title: 'Add the surcharges and accessorials', math: extras.length ? extras.map(function (l) { return esc(l.name) + ': ' + esc(l.f || money(l.amt)) + (l.f && l.f.indexOf(money(l.amt)) < 0 ? ' → ' + money(l.amt) : ''); }).join('<br>') + '<br>Subtotal: <b>' + money(extras.reduce(function (s, l) { return s + l.amt; }, 0)) + '</b>' : 'None selected. Fuel and accessorials are usually extra, so ask for an all-in rate.', why: 'Freight rates + accessory charges = total freight charges payable, which feeds your landed cost. Per-kg air surcharges use the billed (declared) weight.' });
     out.push({ icon: '＝', key: true, title: 'Total', math: money(R.r.base) + ' base' + (extras.length ? ' + ' + money(R.total - R.r.base) + ' extras' : '') + ' = <b>' + money(R.total) + (R.cur ? ' ' + R.cur : '') + '</b>' });
     return out;
   }
@@ -667,6 +808,113 @@
     });
     lines.push('', 'Made with https://markfourman.github.io/LTL-LCL-Freight-Charges-Explorer/');
     return lines.join('\n');
+  }
+
+  // =====================================================================
+  // TOOLTIPS for acronyms and charges
+  // =====================================================================
+  var NEG = { often: ['Often negotiable', 'n-often'], sometimes: ['Sometimes negotiable', 'n-some'], rarely: ['Rarely negotiable', 'n-rare'], no: ['Not negotiable', 'n-no'] };
+  function glossBody(key, withHead) {
+    var g = D.GLOSSARY[key]; if (!g) return '';
+    var h = withHead === false ? '' : '<div class="tt-head"><b>' + esc(g.t) + '</b>' + (g.full !== g.t ? '<span>' + esc(g.full) + '</span>' : '') + '</div>';
+    h += '<p>' + esc(g.what) + '</p>';
+    if (g.why) h += '<p><b>Why carriers charge it:</b> ' + esc(g.why) + '</p>';
+    if (g.neg) h += '<p class="tt-neg"><span class="neg ' + NEG[g.neg][1] + '">' + NEG[g.neg][0] + '</span> ' + esc(g.negTxt) + '</p>';
+    if (g.src.length) h += '<p class="tt-src">' + cites(g.src) + '</p>';
+    return h;
+  }
+  var tipBox = document.createElement('div'); tipBox.id = 'tipbox'; tipBox.className = 'tipbox'; tipBox.setAttribute('role', 'tooltip'); tipBox.hidden = true;
+  document.body.appendChild(tipBox);
+  var tipTarget = null, tipPinned = false;
+  function showTip(el, pinned) {
+    var key = el.getAttribute('data-g'); if (!D.GLOSSARY[key]) return;
+    if (tipTarget && tipTarget !== el) tipTarget.removeAttribute('aria-describedby');
+    tipBox.innerHTML = glossBody(key); tipBox.hidden = false; tipTarget = el; tipPinned = !!pinned;
+    el.setAttribute('aria-describedby', 'tipbox');
+    placeTip();
+  }
+  function placeTip() {
+    if (!tipTarget || tipBox.hidden) return;
+    var r = tipTarget.getBoundingClientRect(), vw = document.documentElement.clientWidth, vh = window.innerHeight;
+    var w = Math.min(320, vw - 16); tipBox.style.width = w + 'px';
+    var left = Math.min(Math.max(8, r.left + r.width / 2 - w / 2), vw - w - 8), bh = tipBox.offsetHeight;
+    var top = r.bottom + 8; if (top + bh > vh - 8 && r.top - bh - 8 > 8) top = r.top - bh - 8;
+    tipBox.style.left = left + 'px'; tipBox.style.top = Math.max(8, top) + 'px';
+  }
+  function hideTip() { tipBox.hidden = true; if (tipTarget) tipTarget.removeAttribute('aria-describedby'); tipTarget = null; tipPinned = false; }
+  document.addEventListener('mouseover', function (e) { var t = e.target.closest && e.target.closest('.tip,.tipi'); if (t && !tipPinned) showTip(t, false); });
+  document.addEventListener('mouseout', function (e) { var t = e.target.closest && e.target.closest('.tip,.tipi'); if (t && !tipPinned && !(e.relatedTarget && t.contains(e.relatedTarget))) hideTip(); });
+  document.addEventListener('focusin', function (e) { if (e.target.matches && e.target.matches('.tip,.tipi')) showTip(e.target, false); });
+  document.addEventListener('focusout', function (e) { if (e.target.matches && e.target.matches('.tip,.tipi') && !tipPinned) hideTip(); });
+  window.addEventListener('scroll', function () { if (tipPinned) placeTip(); else if (!tipBox.hidden) hideTip(); }, { passive: true });
+  window.addEventListener('resize', function () { if (!tipBox.hidden) placeTip(); });
+
+  var TIP_RE = (function () {
+    var keys = Object.keys(D.TIP_TERMS).sort(function (a, b) { return b.length - a.length; }).map(function (k) { return k.replace(/[.*+?^${}()|[\]\\\/]/g, '\\$&'); });
+    return new RegExp('(^|[^A-Za-z0-9])(' + keys.join('|') + ')(?=$|[^A-Za-z0-9])', 'g');
+  })();
+  var NO_TIP = 'script,style,option,select,textarea,button,a,.tip,.tipi,svg,h1,[data-notip],.tipbox';
+  function tipify(root) {
+    if (!root) return;
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: function (n) {
+      var pEl = n.parentNode; if (!pEl || !pEl.closest || !/[A-Z]|cwt/.test(n.nodeValue)) return NodeFilter.FILTER_REJECT;
+      return pEl.closest(NO_TIP) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT;
+    } });
+    var nodes = []; while (walker.nextNode()) nodes.push(walker.currentNode);
+    nodes.forEach(function (n) {
+      var txt = n.nodeValue; TIP_RE.lastIndex = 0; if (!TIP_RE.test(txt)) return; TIP_RE.lastIndex = 0;
+      var frag = document.createDocumentFragment(), last = 0, mm;
+      while ((mm = TIP_RE.exec(txt))) {
+        var start = mm.index + mm[1].length, key = D.TIP_TERMS[mm[2]], g = D.GLOSSARY[key];
+        if (start > last) frag.appendChild(document.createTextNode(txt.slice(last, start)));
+        var sp = document.createElement('span'); sp.className = 'tip'; sp.tabIndex = 0; sp.setAttribute('role', 'button');
+        sp.setAttribute('data-g', key); sp.setAttribute('aria-label', mm[2] + ': ' + g.full + '. Show details.'); sp.textContent = mm[2];
+        frag.appendChild(sp); last = start + mm[2].length;
+      }
+      if (last < txt.length) frag.appendChild(document.createTextNode(txt.slice(last)));
+      n.parentNode.replaceChild(frag, n);
+    });
+  }
+
+  // =====================================================================
+  // GLOSSARY PANEL
+  // =====================================================================
+  function renderGlossary() {
+    var el = $('#glossUI'); if (!el) return;
+    var chips = [['all', 'All'], ['truck', '🚚 Truck'], ['ocean', '🚢 Ocean'], ['air', '✈️ Air'], ['rail', '🚆 Rail'], ['term', '📘 Terms']];
+    var keys = Object.keys(D.GLOSSARY).filter(function (k) {
+      var g = D.GLOSSARY[k]; if (S.gFilter === 'all') return true;
+      if (S.gFilter === 'term') return !g.neg; return g.modes.indexOf(S.gFilter) >= 0 && (g.neg || S.gFilter === 'term');
+    }).sort(function (a, b) { var A = D.GLOSSARY[a], Bq = D.GLOSSARY[b]; return (A.neg ? 0 : 1) - (Bq.neg ? 0 : 1) || A.t.localeCompare(Bq.t); });
+    el.innerHTML = '<div class="gchips" role="group" aria-label="Filter">' + chips.map(function (c) { return '<button type="button" class="gchip' + (S.gFilter === c[0] ? ' on' : '') + '" data-act="gfilter" data-v="' + c[0] + '" aria-pressed="' + (S.gFilter === c[0]) + '">' + c[1] + '</button>'; }).join('') + '</div>' +
+      '<div class="gloss">' + keys.map(function (k) { var g = D.GLOSSARY[k], md = g.modes.filter(function (x) { return x !== 'term'; })[0] || 'term';
+        return '<article class="gcard m-' + md + '"><div class="gtop"><span class="gt">' + esc(g.t) + '</span><span class="gm">' + g.modes.filter(function (x) { return x !== 'term'; }).map(function (x) { return D.MODES[x] ? D.MODES[x].icon : ''; }).join(' ') + '</span></div>' +
+          (g.full !== g.t ? '<div class="gf">' + esc(g.full) + '</div>' : '') + glossBody(k, false) + '</article>'; }).join('') + '</div>';
+  }
+
+  // =====================================================================
+  // CLASS EXAMPLES (W12, W13)
+  // =====================================================================
+  var EXAMPLES = {
+    w13ltl: { msg: 'W13 truck example: 2 boxes, 38″ × 36″ × 30″, 150 lb each → $150.00.', len: 'in', wt: 'lb', items: [[2, 38, 36, 30, 150]], mode: 'truck', carrier: 'class' },
+    w12truck: { msg: 'W12 truck example: 122 × 102 × 110 cm, 520 kg, class 70 → $405.43 with fuel.', len: 'cm', wt: 'kg', items: [[1, 122, 102, 110, 520]], mode: 'truck', carrier: 'w12', pallet: true },
+    w12truck1950: { msg: 'W12 truck example: 1,950 lb, billed at the 2,000 lb break → $671.78.', len: 'in', wt: 'lb', items: [[1, 48, 40, 48, 1950]], mode: 'truck', carrier: 'w12' },
+    w12air: { msg: 'W12 air example: YYZ → NRT, 520 kg → $1,570.40.', len: 'cm', wt: 'kg', items: [[1, 122, 102, 110, 520]], mode: 'air', carrier: 'classair', lane: 'w12' },
+    w12air900: { msg: 'W12 air example: 900 kg. The next break lowers the base but not the whole bill → $2,718.00.', len: 'cm', wt: 'kg', items: [[1, 100, 100, 100, 900]], mode: 'air', carrier: 'classair', lane: 'w12' },
+    w12air950: { msg: 'W12 air example: 950 kg, billed at 1,000 kg → $2,770.00.', len: 'cm', wt: 'kg', items: [[1, 100, 100, 100, 950]], mode: 'air', carrier: 'classair', lane: 'w12' },
+    w12ocean: { msg: 'W12 ocean example: 1.37 W/M with handling, CAF, BAF, OTHC, B/L and VGM → $268.30 (slide: $268.31).', len: 'cm', wt: 'kg', items: [[1, 122, 102, 110, 520]], mode: 'ocean', carrier: 'w12ocean' },
+    w13air1: { msg: 'W13 air handout example 1: 1 box, 43 kg → $307.25.', len: 'cm', wt: 'kg', items: [[1, 50, 50, 50, 43]], mode: 'air', carrier: 'classair', lane: 'p1' },
+    w13air2: { msg: 'W13 air handout example 2: 2 boxes, 52 lb each → $393.68.', len: 'in', wt: 'lb', items: [[2, 30, 30, 30, 52]], mode: 'air', carrier: 'classair', lane: 'p2' }
+  };
+  function loadEx(id) {
+    var x = EXAMPLES[id]; if (!x) return;
+    S.cargo = 'solid'; S.lenUnit = x.len; S.wtUnit = x.wt; S.weightPer = 'each'; S.stackable = false; S.extras = [];
+    S.items = x.items.map(function (a) { return { qty: a[0], l: a[1], w: a[2], h: a[3], wt: a[4] }; });
+    S.mode = x.mode; S.rule[x.mode] = D.RULES[x.mode].filter(function (r) { return r.def; })[0].id; S.applyLinear = true;
+    if (x.lane) S.laneId[x.carrier] = x.lane;
+    if (x.pallet) { S.pb = { lenUnit: 'cm', wtUnit: 'kg', bl: 40, bw: 30, bh: 30, bwt: 25, n: 20, pl: 122, pw: 102, ph: 20, pwt: 20, maxH: 150, rotate: true }; S.pbOpen = true; }
+    renderCargo(); renderModes(); renderRules(); setCarrier(x.carrier, false); renderRates(); recalc();
+    toast('Loaded. ' + x.msg);
   }
 
   // =====================================================================
@@ -691,21 +939,33 @@
     if (/^loose\.\w+\.volUnit$/.test(k)) { var L = S.loose[S.cargo]; if (num(L.qty)) L.qty = round(num(L.qty) * E.VOL[L.volUnit] / E.VOL[v], 3); }
     if (/^loose\.\w+\.pack$/.test(k)) { var p = D.PACKAGES[S.cargo].filter(function (x) { return x.id === v; })[0]; if (p && !p.loose) S.loose[S.cargo].pk = pkFrom(p); }
     if (k === 'carrier') { setCarrier(v, true); renderRates(); recalc(); return; }
-    if (k === 'lane') { var car = curCarrier(); S.laneId[car.id] = v; S.table = clone(curLane(car).table); renderRates(); recalc(); return; }
+    if (k === 'lane') { var car = curCarrier(); S.laneId[car.id] = v; S.table = clone(curLane(car).table); if (curLane(car).acc) initAcc(car); renderRates(); recalc(); return; }
     setPath(k, v);
     if (/^custom\./.test(k) && S.rule[S.mode] !== 'custom') { S.rule[S.mode] = 'custom'; markRuleRows(); }
     if (el.dataset.struct) renderCargo();
     recalc();
   }
+  document.addEventListener('toggle', function (e) { if (e.target.id === 'pbBox') S.pbOpen = e.target.open; }, true);
+  var exSel = document.getElementById('exSel');
+  if (exSel) exSel.addEventListener('change', function () { if (exSel.value) { loadEx(exSel.value); exSel.value = ''; } });
   document.addEventListener('input', onEdit);
   document.addEventListener('change', onEdit);
 
   document.addEventListener('click', function (e) {
+    var tt = e.target.closest('.tip,.tipi');
+    if (tt) { e.preventDefault(); if (tipTarget === tt && tipPinned) hideTip(); else showTip(tt, true); return; }
+    if (tipPinned && !e.target.closest('#tipbox')) hideTip();
     var a = e.target.closest('[data-act]'); if (!a) return;
     var act = a.dataset.act, i = parseInt(a.dataset.i, 10);
     if (act === 'rule' && (e.target.closest('input,select'))) { if (S.rule[S.mode] !== 'custom') { S.rule[S.mode] = 'custom'; markRuleRows(); recalc(); } return; }
     switch (act) {
-      case 'example': loadExample(); return;
+      case 'example': loadEx('w13ltl'); return;
+      case 'pbuse':
+        var plan = E.palletPlan(S.pb); if (!plan.ok) return;
+        S.cargo = 'solid'; S.lenUnit = S.pb.lenUnit; S.wtUnit = S.pb.wtUnit; S.weightPer = 'each';
+        S.items = plan.lines.map(function (l) { return { qty: l.qty, l: l.l, w: l.w, h: l.h, wt: l.wt }; });
+        renderCargo(); toast('Your freight is now ' + (plan.pallets > 1 ? plan.pallets + ' pallets' : 'the pallet') + ' from the pallet plan.'); break;
+      case 'gfilter': S.gFilter = a.dataset.v; renderGlossary(); return;
       case 'cargo': S.cargo = a.dataset.v; renderCargo(); break;
       case 'addrow': var last = S.items[S.items.length - 1] || {}; S.items.push({ qty: 1, l: last.l || 48, w: last.w || 40, h: last.h || 48, wt: last.wt || 100 }); renderCargo(); break;
       case 'delrow': S.items.splice(i, 1); renderCargo(); break;
@@ -723,6 +983,8 @@
     recalc();
   });
   document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && !tipBox.hidden) { hideTip(); return; }
+    if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('.tip')) { e.preventDefault(); showTip(e.target, true); return; }
     if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('tr[data-act="rule"]')) { e.preventDefault(); e.target.click(); }
   });
 
@@ -730,14 +992,6 @@
     function done() { toast('Steps copied. Paste them into your notes or a quote.'); }
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done, fallback); else fallback();
     function fallback() { var ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); done(); } catch (err) { toast('Copy failed. Select the steps and copy them by hand.'); } document.body.removeChild(ta); }
-  }
-
-  function loadExample() {
-    S.cargo = 'solid'; S.lenUnit = 'in'; S.wtUnit = 'lb'; S.weightPer = 'each';
-    S.items = [{ qty: 2, l: 38, w: 36, h: 30, wt: 150 }]; S.stackable = false;
-    S.mode = 'truck'; S.rule.truck = 'ca10'; S.applyLinear = true; S.carrierId.truck = 'class'; S.extras = [];
-    renderCargo(); renderModes(); renderRules(); setCarrier('class', false); renderRates(); recalc();
-    toast('Class example loaded: 2 boxes, 38″ × 36″ × 30″, 150 lb each.');
   }
 
   // ---------- stepper highlight ----------
@@ -752,7 +1006,8 @@
 
   // ---------- sources + self-check ----------
   function renderSources() {
-    var keys = Object.keys(D.SOURCES).sort(function (a, b) { return D.SOURCES[a].apa.replace(/<[^>]+>/g, '').localeCompare(D.SOURCES[b].apa.replace(/<[^>]+>/g, '')); });
+    function sk(k) { return D.SOURCES[k].apa.replace(/<[^>]+>/g, '').replace(/^The /, '').replace('(n.d.', '(0000'); }
+    var keys = Object.keys(D.SOURCES).sort(function (a, b) { return sk(a).localeCompare(sk(b)); });
     $('#sources').innerHTML = keys.map(function (k) { var s = D.SOURCES[k]; return '<li>' + s.apa + (s.url ? ' <a href="' + esc(s.url) + '" rel="noopener">' + esc(s.url) + '</a>' : '') + '</li>'; }).join('');
   }
   function selfCheck() {
@@ -770,5 +1025,5 @@
 
   // ---------- go ----------
   setCarrier(S.carrierId.truck, false);
-  renderCargo(); renderModes(); renderRules(); renderRates(); renderSources(); recalc(); initStepper(); selfCheck();
+  renderCargo(); renderModes(); renderRules(); renderRates(); renderSources(); renderGlossary(); recalc(); initStepper(); selfCheck();
 })();
