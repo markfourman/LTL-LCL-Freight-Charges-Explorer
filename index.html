@@ -39,6 +39,27 @@
           <button class="btn primary" data-act="example" type="button">Load the class example</button>
           <a class="btn ghost" href="#p5">Jump to the bill</a>
         </div>
+        <div class="exrow">
+          <label for="exSel">📚 Every worked example from the W12 and W13 slides:</label>
+          <select id="exSel">
+            <option value="">Pick a class example…</option>
+            <optgroup label="Truck (LTL)">
+              <option value="w13ltl">W13 · 2 boxes, 38″ × 36″ × 30″ → $150.00</option>
+              <option value="w12truck">W12 · Pallet of auto parts, class 70 → $405.43</option>
+              <option value="w12truck1950">W12 · 1,950 lb, next weight break pays → $671.78</option>
+            </optgroup>
+            <optgroup label="Air">
+              <option value="w12air">W12 · YYZ → NRT, 520 kg → $1,570.40</option>
+              <option value="w12air900">W12 · 900 kg, stay at your weight → $2,718.00</option>
+              <option value="w12air950">W12 · 950 kg, declare 1,000 kg → $2,770.00</option>
+              <option value="w13air1">W13 handout · 1 box, 43 kg → $307.25</option>
+              <option value="w13air2">W13 handout · 2 boxes, 52 lb each → $393.68</option>
+            </optgroup>
+            <optgroup label="Ocean (LCL)">
+              <option value="w12ocean">W12 · 1.37 W/M with BAF, CAF, OTHC → $268.30</option>
+            </optgroup>
+          </select>
+        </div>
         <p class="by">By <a href="https://www.linkedin.com/in/mark-fourmanovskis/">Mark Fourmanovskis</a> · Seneca Polytechnic, Supply Chain Management · SCM930 Transportation</p>
       </div>
       <figure class="hero-photo">
@@ -96,12 +117,29 @@
         <div class="lcard"><div class="ic">🚛</div><h3>FTL vs LTL</h3><p>A full truckload is a set price for the whole trailer. LTL shares the trailer, so you pay on actual or volume weight, whichever is higher.</p></div>
         <div class="lcard"><div class="ic">💯</div><h3>cwt = 100 lb</h3><p>Truck rates are quoted per hundredweight. 475 lb at $34/cwt is 4.75 × $34 = $161.50, not 475 × $34.</p></div>
         <div class="lcard"><div class="ic">🧱</div><h3>Concrete vs pillows</h3><p>Dense freight uses the carrier's weight allowance first, so it pays on actual weight. Light, bulky freight uses space first, so it pays on volume weight.</p></div>
-        <div class="lcard"><div class="ic">📉</div><h3>Next weight break</h3><p>Rates drop at heavier weight breaks. If billing at the next break's minimum weight costs less, the carrier bills that. The gap is called deficit weight.</p></div>
+        <div class="lcard"><div class="ic">📉</div><h3>Next weight break</h3><p>Rates drop at heavier weight breaks. If the next break's weight times its rate costs less, declare that higher chargeable weight. With per-kg surcharges, compare whole bills.</p></div>
+        <div class="lcard"><div class="ic">🧱</div><h3>Pallet plans</h3><p>Boxes per layer = pallet length ÷ box length × pallet width ÷ box width (rounded down). Then count layers, add the pallet's height and weight, and check the maximum height.</p></div>
+        <div class="lcard"><div class="ic">🚢</div><h3>FCL vs LCL</h3><p>A full container or trailer is a set price for the whole unit, however full it is. LCL and LTL are priced on volume or actual weight, whichever is higher.</p></div>
+        <div class="lcard"><div class="ic">➕</div><h3>Total freight charges</h3><p>Freight rates + accessory charges = total freight charges payable. Transportation cost is part of your landed cost.</p></div>
         <div class="lcard"><div class="ic">📦</div><h3>W/M for ocean</h3><p>LCL is priced per "weight or measure": cubic metres or metric tonnes, whichever is greater. Most consolidators charge at least 1 W/M.</p></div>
         <div class="lcard"><div class="ic">✈️</div><h3>M, N and Q rates</h3><p>Air rate sheets show a minimum (M), a normal rate under 45 kg (N), then cheaper quantity rates at 45, 100, 300, 500 and 1,000 kg (Q).</p></div>
         <div class="lcard"><div class="ic">🧾</div><h3>Accessorials</h3><p>The base rate covers dock-to-dock service. Liftgates, residential delivery, appointments, dangerous goods and fuel are extra.</p></div>
         <div class="lcard"><div class="ic">🏷️</div><h3>Freight class</h3><p>In the U.S., the NMFC now sets many freight classes by density alone, on a 13-step scale from class 50 to 400.</p></div>
       </div>
+      <details class="more" style="margin-top:14px"><summary>📐 Volume conversion chart (CIFFA)</summary><div class="in"><div class="scroll"><table class="conv">
+        <thead><tr><th>From ↓ To →</th><th>in³</th><th>ft³</th><th>cm³</th><th>m³</th></tr></thead>
+        <tbody>
+          <tr><th>in³</th><td>–</td><td>÷ 1,728</td><td>× 16.3871</td><td>÷ 61,023.744</td></tr>
+          <tr><th>ft³</th><td>× 1,728</td><td>–</td><td>× 28,316.847</td><td>÷ 35.3147</td></tr>
+          <tr><th>cm³</th><td>÷ 16.3871</td><td>÷ 28,316.847</td><td>–</td><td>÷ 1,000,000</td></tr>
+          <tr><th>m³</th><td>× 61,023.744</td><td>× 35.3147</td><td>× 1,000,000</td><td>–</td></tr>
+        </tbody></table></div><p class="small">From CIFFA, <i>International Transportation and Trade</i>, p. 309, as shown in the W12 slides. Weight: 1 kg = 2.2046 lb.</p></div></details>
+    </section>
+
+    <section id="glossary" class="panel" aria-labelledby="hgt" data-notip>
+      <h2 id="hgt"><span class="num">📖</span> Surcharges and acronyms</h2>
+      <p class="lead">What each charge is, why carriers charge it, and whether it can be negotiated. The same notes pop up when you hover or tap an underlined acronym or an ⓘ anywhere on the page.</p>
+      <div id="glossUI"></div>
     </section>
   </main>
 

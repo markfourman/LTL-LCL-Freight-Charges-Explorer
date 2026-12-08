@@ -86,5 +86,98 @@ eq('6 pallets linear ft', E.linearFeet(m6, false), 12);
 eq('6 pallets stacked', E.linearFeet(m6, true), 8);
 eq('class example linear ft', Math.round(E.linearFeet(m, false) * 100) / 100, 3.17);
 
+
+// ===== SCM930 W12 and W13 class examples =====
+const IATA = { type: 'cm3kg', v: 6000, inAlt: 366 };
+// helper: price per-kg surcharges on the billed weight (kg tables), plus fuel %
+function pricer(acc, fuelPct) {
+  return (o, base) => {
+    const ctx = { actLb: 0, chargeKg: o.weight, billedKg: o.weight, billedLb: o.weight / E.LB, wm: o.weight, base };
+    let extras = E.money(base * (fuelPct || 0) / 100);
+    acc.forEach(a => { extras += E.accAmount(a, ctx); });
+    return { extras: E.money(extras), lines: [] };
+  };
+}
+
+// W12 pallet plan: 20 boxes 40x30x30 cm 25 kg on a 122x102x20 cm 20 kg pallet, max 150 cm
+const pp = E.palletPlan({ bl: 40, bw: 30, bh: 30, bwt: 25, n: 20, pl: 122, pw: 102, ph: 20, pwt: 20, maxH: 150, rotate: true });
+eq('pallet per layer', pp.perLayer, 9);
+eq('pallet layers', pp.plans[0].layers, 3);
+eq('pallet layer list', pp.plans[0].layerList.join(','), '9,9,2');
+eq('pallet height', pp.plans[0].h, 110);
+eq('pallet weight', pp.plans[0].wt, 520);
+
+// W12 truck: 122 x 102 x 110 cm, 520 kg, class 70, min $100, fuel 12%
+const C70 = { basis: 'cwt', min: 100, breaks: [{ from: 0, rate: 44.64 }, { from: 500, rate: 36.86 }, { from: 1000, rate: 31.56 }, { from: 2000, rate: 29.99 }, { from: 5000, rate: 22.88 }, { from: 10000, rate: 21.94 }] };
+const mw = E.measureItems([{ qty: 1, l: 122, w: 102, h: 110, wt: 520 }], 'cm', 'kg', 'each');
+const cw = E.chargeable(mw, { type: 'lbft3', v: 10 }, 'truck');
+eq('W12 ft3', Math.round(mw.ft3 * 1000) / 1000, 48.34);
+eq('W12 volume lb', cw.volR, 484);
+eq('W12 actual lb', cw.actR, 1147);
+const rw = E.rate(E.ratingQty(cw, 'cwt'), C70);
+const bw = E.billOptions(rw, pricer([], 12));
+eq('W12 freight', bw.best.base, 361.99);
+eq('W12 NWB 2000', bw.next.base, 599.8);
+eq('W12 total with fuel', bw.best.total, 405.43);
+// W12 1,950 lb example
+const r1950 = E.rate(1950, C70), b1950 = E.billOptions(r1950, pricer([], 12));
+eq('1950 at actual', b1950.actual.base, 615.42);
+eq('1950 billed at 2000', b1950.best.base, 599.8);
+eq('1950 total', b1950.best.total, 671.78);
+
+// W12 air YYZ-NRT: 520 kg; security 0.15 min 7.50, fuel 0.80, Nav Can 0.07 min 7.00
+const AIR12 = { basis: 'kg', min: 195, breaks: [{ from: 0, rate: 8.5 }, { from: 45, rate: 5.75 }, { from: 100, rate: 4.65 }, { from: 300, rate: 2.6 }, { from: 500, rate: 2.0 }, { from: 1000, rate: 1.75 }] };
+const ACC12 = [{ type: 'perkg', rate: 0.15, min: 7.5 }, { type: 'perkg', rate: 0.8 }, { type: 'perkg', rate: 0.07, min: 7 }];
+const ca = E.chargeable(mw, IATA, 'air');
+eq('W12 air volume kg', ca.volR, 228.5);
+const ba = E.billOptions(E.rate(E.ratingQty(ca, 'kg'), AIR12), pricer(ACC12));
+eq('W12 air total', ba.best.total, 1570.4);
+// W12 slide 15: 900 kg stays (total $2,718), 950 kg goes to the 1,000 kg break (total $2,770)
+const b900 = E.billOptions(E.rate(900, AIR12), pricer(ACC12));
+eq('900 kg stays', b900.best.o.weight, 900);
+eq('900 kg total', b900.best.total, 2718);
+eq('900 kg NWB total', b900.next.total, 2770);
+const b950 = E.billOptions(E.rate(950, AIR12), pricer(ACC12));
+eq('950 kg moves to 1000', b950.best.o.weight, 1000);
+eq('950 kg total', b950.best.total, 2770);
+eq('950 kg actual total', b950.actual.total, 2869);
+
+// W13 PDF example 1: 1 box 43 kg, 50x50x50 cm; Nav 0.05 min 5.00
+const AIRP1 = { basis: 'kg', min: 195, breaks: [{ from: 0, rate: 8.5 }, { from: 45, rate: 5.75 }, { from: 100, rate: 4.65 }, { from: 300, rate: 2.6 }] };
+const ACCP1 = [{ type: 'perkg', rate: 0.15, min: 7.5 }, { type: 'perkg', rate: 0.8 }, { type: 'perkg', rate: 0.05, min: 5 }];
+const m1 = E.measureItems([{ qty: 1, l: 50, w: 50, h: 50, wt: 43 }], 'cm', 'kg', 'each');
+const c1 = E.chargeable(m1, IATA, 'air');
+eq('PDF1 volume', c1.volR, 21);
+eq('PDF1 chargeable', c1.charge, 43);
+const b1 = E.billOptions(E.rate(E.ratingQty(c1, 'kg'), AIRP1), pricer(ACCP1));
+eq('PDF1 at 43 kg', b1.actual.base, 365.5);
+eq('PDF1 NWB 45 kg', b1.best.base, 258.75);
+eq('PDF1 total', b1.best.total, 307.25);
+
+// W13 PDF example 2: 2 boxes 52 lb, 30x30x30 in (class divides by 366 in3/kg)
+const AIRP2 = { basis: 'kg', min: 125, breaks: [{ from: 0, rate: 5.95 }, { from: 45, rate: 2.01 }, { from: 100, rate: 1.84 }, { from: 300, rate: 1.15 }] };
+const ACCP2 = [{ type: 'perkg', rate: 0.15 }, { type: 'perkg', rate: 0.6 }, { type: 'perkg', rate: 0.07, min: 5 }];
+const m2 = E.measureItems([{ qty: 2, l: 30, w: 30, h: 30, wt: 52 }], 'in', 'lb', 'each');
+const c2 = E.chargeable(m2, IATA, 'air');
+eq('PDF2 volume kg', c2.volR, 148);
+eq('PDF2 actual kg', c2.actR, 47.5);
+const b2 = E.billOptions(E.rate(E.ratingQty(c2, 'kg'), AIRP2), pricer(ACCP2));
+eq('PDF2 freight', b2.best.base, 272.32);
+eq('PDF2 NWB not taken', b2.next.base, 345);
+eq('PDF2 total', b2.best.total, 393.68);
+
+// W12 ocean: 1.37 W/M; O/F $85 W/M (min $85), handling $75, CAF 12%, BAF $14, OTHC $10, B/L $15, VGM $15
+const co12 = E.chargeable(mw, { type: 'kgm3', v: 1000 }, 'ocean');
+eq('W12 revenue tons', co12.charge, 1.37);
+const ro12 = E.rate(E.ratingQty(co12, 'wm'), { basis: 'wm', min: 85, breaks: [{ from: 0, rate: 85 }] });
+const ACCO = [{ type: 'flat', amt: 75 }, { type: 'pct', pct: 12 }, { type: 'perwm', rate: 14 }, { type: 'perwm', rate: 10 }, { type: 'flat', amt: 15 }, { type: 'flat', amt: 15 }];
+const bo = E.billOptions(ro12, (o, base) => { const ctx = { base, wm: o.weight }; let x = 0; ACCO.forEach(a => x += E.accAmount(a, ctx)); return { extras: E.money(x), lines: [] }; });
+eq('W12 O/F', bo.best.base, 116.45);
+eq('W12 CAF (nearest cent)', E.accAmount({ type: 'pct', pct: 12 }, { base: 116.45 }), 13.97);
+eq('W12 ocean total (slide shows $268.31 after rounding CAF up)', bo.best.total, 268.3);
+
+// user minimum on an input surcharge
+eq('input min', E.accAmount({ type: 'input', basis: 'perkg', minIn: true }, { billedKg: 45 }, 0.15, 0, 7.5), 7.5);
+
 console.log(`\n${pass} passed, ${fail} failed`);
 if (fail) process.exit(1);
