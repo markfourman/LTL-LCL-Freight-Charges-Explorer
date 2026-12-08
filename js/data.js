@@ -5,7 +5,22 @@
 
   // ---------- sources (APA 7) ----------
   var SOURCES = {
-    seneca: { cite: 'Seneca Polytechnic, 2026', apa: 'Seneca Polytechnic. (2026). <i>SCM930 Week 13: Calculating the chargeable weight and freight charges for LTL shipments</i> [Lecture slides; originals by L. Thomson].' },
+    senecaW12: { cite: 'Seneca Polytechnic, 2026a', apa: 'Seneca Polytechnic. (2026a). <i>SCM930 Week 12: Freight rates, charges and chargeable weight</i> [Lecture slides; originals by L. Thomson].' },
+    senecaPdf: { cite: 'Seneca Polytechnic, 2026b', apa: 'Seneca Polytechnic. (2026b). <i>SCM930 Week 13: Air calculations examples</i> [Course handout].' },
+    senecaAir: { cite: 'Seneca Polytechnic, 2026c', apa: 'Seneca Polytechnic. (2026c). <i>SCM930 Week 13: Air freight surcharges</i> [Lecture slides; originals by L. Thomson].' },
+    seneca: { cite: 'Seneca Polytechnic, 2026d', apa: 'Seneca Polytechnic. (2026d). <i>SCM930 Week 13: Calculating the chargeable weight and freight charges for LTL shipments</i> [Lecture slides; originals by L. Thomson].' },
+    senecaOcean: { cite: 'Seneca Polytechnic, 2026e', apa: 'Seneca Polytechnic. (2026e). <i>SCM930 Week 13: Ocean freight surcharges</i> [Lecture slides; originals by L. Thomson].' },
+    ciffa: { cite: 'CIFFA, n.d.', apa: 'Canadian International Freight Forwarders Association. (n.d.). <i>International transportation and trade</i> (p. 309) [Volume conversion factors, as reproduced in Seneca Polytechnic, 2026a].' },
+    cargolinked: { cite: 'Cargolinked, n.d.', apa: 'Cargolinked. (n.d.). <i>Freight surcharges decoded: BAF, CAF, PSS guide</i>.', url: 'https://cargolinked.com/guides/freight-surcharges-decoded-baf-caf-pss-guide' },
+    xenetaBaf: { cite: 'Xeneta, n.d.', apa: 'Xeneta. (n.d.). <i>Should BAF be included in the freight rate?</i>', url: 'https://www.xeneta.com/blog/should-baf-be-included-in-the-ocean-freight-rate' },
+    ajotSurch: { cite: 'AJOT, n.d.', apa: 'American Journal of Transportation. (n.d.). <i>Paying the freight: Accessorial charges, what\'s fair?</i>', url: 'https://www.ajot.com/insights/full/blog-paying-the-freight-accessorial-charges-whats-fair' },
+    dhlSec: { cite: 'DHL Global Forwarding, n.d.-b', apa: 'DHL Global Forwarding. (n.d.-b). <i>Freight forwarding surcharges</i>.', url: 'https://www.dhl.com/gb-en/home/our-divisions/global-forwarding/customer-service/freight-forwarding-surcharges.html' },
+    upsAir: { cite: 'UPS Air Cargo, n.d.', apa: 'UPS Air Cargo. (n.d.). <i>Fuel and security surcharges</i>.', url: 'https://aircargo.ups.com/en-US/Surcharges' },
+    loadstar: { cite: 'The Loadstar, n.d.', apa: 'The Loadstar. (n.d.). <i>Airlines move to chargeable-weight surcharges</i> [Quoting J. van Doesburg, European Shippers\' Council].', url: 'https://theloadstar.com/?p=16555' },
+    warp: { cite: 'WARP, n.d.', apa: 'WARP. (n.d.). <i>Freight contract terms guide</i>.', url: 'https://www.wearewarp.com/warp-blogs/freight-contract-terms-guide' },
+    nuvo: { cite: 'Nuvocargo, 2026', apa: 'Nuvocargo. (2026). <i>Accessorial charges in freight: What they are and how to control them</i>.', url: 'https://www.nuvocargo.com/blog-posts/accessorial-charges-freight-cost' },
+    clarksons: { cite: 'Clarksons, n.d.', apa: 'Clarksons. (n.d.). <i>What does demurrage mean?</i>', url: 'https://www.clarksons.com/home/glossary/d/demurrage' },
+    maerskDnd: { cite: 'Maersk, n.d.', apa: 'Maersk. (n.d.). <i>Terms for detention and demurrage</i>.', url: 'https://terms.maersk.com/dnd' },
     puroRates: { cite: 'Purolator, 2026a', apa: 'Purolator. (2026a). <i>Purolator LTL rate guide</i> [Rates effective January 1, 2026].', url: 'https://web.purolator.com/app/guides/pdf/PURO_rateguide_ENGLISH_OCT15.pdf' },
     puroFuel: { cite: 'Purolator, 2026b', apa: 'Purolator. (2026b). <i>Freight fuel surcharge</i> [Web page; LTL rate for July 13–19, 2026].', url: 'https://www.purolator.com/en/node/281' },
     odfl: { cite: 'Old Dominion Freight Line, 2026', apa: 'Old Dominion Freight Line. (2026). <i>Accessorial charges</i> [Brochure based on Tariff ODFL 100-Q, effective October 5, 2026].', url: 'https://www.odfl.com/content/dam/odfl/us/en/documents/brochures/Accessorial_Brochure.pdf' },
@@ -22,7 +37,7 @@
     iata: { cite: 'IATA, n.d.', apa: 'International Air Transport Association. (n.d.). <i>Air cargo tariffs and rules: What you need to know</i>.', url: 'https://www.iata.org/en/publications/newsletters/iata-knowledge-hub/air-cargo-tariffs-and-rules-what-you-need-to-know' },
     maerskAir: { cite: 'Maersk, 2025', apa: 'Maersk. (2025, March 10). <i>Air cargo chargeable weight</i>.', url: 'https://www.maersk.com/logistics-explained/transportation-and-freight/2025/03/10/air-cargo-chargeable-weight' },
     maerskEms: { cite: 'Maersk, 2026', apa: 'Maersk. (2026, September 18). <i>LCL emissions surcharge Q4 2026: EU/EEA</i>.', url: 'https://www.maersk.com/news/articles/2026/09/18/lcl-emissions-surcharge-q4-2026-eu-eea' },
-    dhl: { cite: 'DHL Global Forwarding, n.d.', apa: 'DHL Global Forwarding. (n.d.). <i>Calculating chargeable weight by air, ocean, road and rail</i>.', url: 'https://www.dhl.com/gb-en/home/global-forwarding/freight-forwarding-education-center/calculating-chargeable-weights.html' },
+    dhl: { cite: 'DHL Global Forwarding, n.d.-a', apa: 'DHL Global Forwarding. (n.d.-a). <i>Calculating chargeable weight by air, ocean, road and rail</i>.', url: 'https://www.dhl.com/gb-en/home/global-forwarding/freight-forwarding-education-center/calculating-chargeable-weights.html' },
     cogoport: { cite: 'Cogoport, 2026', apa: 'Cogoport. (2026, February 26). <i>How to calculate volume &amp; weight for ocean freight</i>.', url: 'https://www.cogoport.com/blogs/how-to-calculate-chargeable-weight-ocean-freight' },
     sino: { cite: 'Sino Shipping, 2026', apa: 'Sino Shipping. (2026). <i>Shipping from China to Canada</i> [October 2026 rates].', url: 'https://www.sino-shipping.com/country-guides/shipping-from-China-to-canada/' },
     ghRail: { cite: 'Goodhope Freight, 2026a', apa: 'Goodhope Freight. (2026a). <i>Rail freight from China to Austria 2026: LCL groupage, transit and charges</i> [Updated November 5, 2026].', url: 'https://goodhopefreight.com/austria/2026-freight.html' },
@@ -107,8 +122,8 @@
         where: 'A density ratio forwarders use for inland transport. Ratios vary by carrier and location, so check with yours.', src: ['dhl'] }
     ],
     air: [
-      { id: 'iata6000', name: 'IATA: 6,000 cm³ per kg', rule: { type: 'cm3kg', v: 6000 }, def: true,
-        where: 'The industry standard for general air cargo. Same as 366 in³ per kg or 166 in³ per lb.', src: ['iata', 'maerskAir'] },
+      { id: 'iata6000', name: 'IATA: 6,000 cm³ per kg', rule: { type: 'cm3kg', v: 6000, inAlt: 366 }, def: true,
+        where: 'The industry standard for general air cargo. In inches the class uses 366 in³ per kg (or 166 in³ per lb), so this tool does too.', src: ['iata', 'maerskAir', 'senecaPdf'] },
       { id: 'courier5000', name: 'Courier and express: 5,000 cm³ per kg', rule: { type: 'cm3kg', v: 5000 },
         where: 'Used by express parcel carriers for international shipments (139 in³ per lb).', src: ['dimwt'] },
       { id: 'cnorth7000', name: 'Canadian North: 7,000 cm³ per kg', rule: { type: 'cm3kg', v: 7000 },
@@ -141,6 +156,14 @@
       { from: 1000, rate: r[2], label: '1,000–1,999 lb' }, { from: 2000, rate: r[3], label: '2,000 lb +' }] };
   }
   var CLASS_TABLE = { basis: 'cwt', min: 105, breaks: [{ from: 0, rate: 34, label: '0–499 lb' }, { from: 500, rate: 30, label: '500–999 lb' }] };
+  var CLASS70 = { basis: 'cwt', min: 100, breaks: [
+    { from: 0, rate: 44.64, label: 'L5C (less than 500 lb)' }, { from: 500, rate: 36.86, label: '5C (500 lb +)' }, { from: 1000, rate: 31.56, label: '1M (1,000 lb +)' },
+    { from: 2000, rate: 29.99, label: '2M (2,000 lb +)' }, { from: 5000, rate: 22.88, label: '5M (5,000 lb +)' }, { from: 10000, rate: 21.94, label: '10M (10,000 lb +)' }] };
+  function airClass(min, r) {
+    var froms = [0, 45, 100, 300, 500, 1000], labels = ['N (normal, under 45 kg)', '+45 kg', '+100 kg', '+300 kg', '+500 kg', '+1,000 kg'];
+    return { basis: 'kg', min: min, breaks: r.map(function (x, i) { return { from: froms[i], rate: x, label: labels[i] }; }) };
+  }
+  function perkg(id, name, rate, min, src) { return { id: id, name: name, type: 'perkg', rate: rate, min: min || 0, on: true, src: src }; }
 
   var PURO_TOR = [
     ['Montreal, QC', 122, [34.57, 28.57, 23.69, 19.18, 14.34, 10.01]],
@@ -203,6 +226,28 @@
     { from: 0, rate: 6.50, label: 'N: under 45 kg' }, { from: 45, rate: 4.95, label: 'Q45' }, { from: 100, rate: 4.30, label: 'Q100' },
     { from: 300, rate: 3.85, label: 'Q300' }, { from: 500, rate: 3.55, label: 'Q500' }, { from: 1000, rate: 3.20, label: 'Q1000' }] };
 
+  // ---------- surcharges listed in the SCM930 slides (you type the amounts) ----------
+  function inp(id, name, basis, help, extra) { var a = { id: id, name: name, type: 'input', basis: basis, def: 0, help: help }; for (var k in extra || {}) a[k] = extra[k]; return a; }
+  var TRUCK_SLIDE = [
+    inp('lift', 'Liftgate or tailgate', 'flat', 'flat'), inp('inside', 'Inside delivery', 'flat', 'flat'),
+    inp('dg', 'Dangerous goods surcharge', 'flat', 'flat'), inp('reclass', 'Reclassification and reweigh', 'flat', 'flat'),
+    inp('deadrun', 'Dead run (missed pickup)', 'flat', 'flat'), inp('stops', 'Additional stops', 'flat', 'flat'),
+    inp('wait', 'Waiting time or detention', 'flat', 'flat')
+  ];
+  var AIR_SLIDE = [
+    inp('seckg', 'Security charge', 'perkg', 'per billed kg', { minIn: true }), inp('fuelkg', 'Fuel surcharge', 'perkg', 'per billed kg', { minIn: true }),
+    inp('navkg', 'NAV Canada fee (Nav Can)', 'perkg', 'per billed kg', { minIn: true }), inp('awb', 'Documentation charge (AWB)', 'flat', 'flat'),
+    inp('valuation', 'Valuation charge', 'flat', 'flat'), inp('dgair', 'Dangerous goods (DG) handling', 'flat', 'flat'),
+    inp('collect', 'Collect charges fee', 'flat', 'flat'), inp('disb', 'Disbursement fee', 'flat', 'flat'),
+    inp('uld', 'Bulk unitization charge (per ULD)', 'flat', 'flat')
+  ];
+  var OCEAN_SLIDE = [
+    inp('handling', 'Handling fee', 'flat', 'flat'), inp('caf', 'Currency adjustment factor (CAF)', 'pct', '% of O/F'),
+    inp('baf', 'Bunker adjustment factor (BAF)', 'perwm', 'per W/M'), inp('othc', 'Origin terminal handling (OTHC)', 'perwm', 'per W/M'),
+    inp('dthc', 'Destination terminal handling (DTHC)', 'perwm', 'per W/M'), inp('bl', 'Bill of lading fee (B/L)', 'flat', 'flat'),
+    inp('vgm', 'Verified gross mass fee (VGM)', 'flat', 'flat'), inp('drayage', 'Drayage', 'flat', 'flat')
+  ];
+
   // ---------- accessorial helpers ----------
   function len(tiers) { return tiers.map(function (t) { return { minFt: t[0], maxFt: t[1], amt: t[2] }; }); }
   var FUEL_ENTER = 'Enter this week\'s fuel % from the carrier\'s fuel surcharge page.';
@@ -214,9 +259,13 @@
         blurb: 'The rate table from Step 5 of the W13 slides: a $105 minimum, then $34 per cwt to 499 lb and $30 per cwt from 500 lb. Only two weight breaks.',
         table: CLASS_TABLE, src: ['seneca'], fuel: { pct: 0, note: 'The slides list fuel as a surcharge but give no %. Type one to see its effect.' },
         acc: [
-          { id: 'border', name: 'Border services', type: 'input', basis: 'flat', def: 0, help: 'Type an amount' },
-          { id: 'special', name: 'Special handling', type: 'input', basis: 'flat', def: 0, help: 'Type an amount' }
-        ] },
+          { id: 'border', name: 'Border services', type: 'input', basis: 'flat', def: 0, help: 'flat' },
+          { id: 'special', name: 'Special handling', type: 'input', basis: 'flat', def: 0, help: 'flat' }
+        ].concat(TRUCK_SLIDE) },
+      { id: 'w12', name: 'SCM930 class example: class 70 auto parts (W12)', badge: 'class', cur: '', rule: 'ca10',
+        blurb: 'The W12 rate table for class 70 (auto parts): a $100 minimum and six weight breaks per cwt. C = 100 lb and M = 1,000 lb, so L5C is under 500 lb and 2M starts at 2,000 lb. Fuel is 12%.',
+        table: CLASS70, src: ['senecaW12'], fuel: { pct: 12, note: 'The W12 example uses a 12% fuel surcharge.' },
+        acc: TRUCK_SLIDE },
       { id: 'purolator', name: 'Purolator Freight (Canada) · published lane rates', badge: 'published', cur: 'CAD', rule: 'ca10',
         blurb: 'Purolator publishes its LTL rates by lane: a minimum (PV MIN) and six weight breaks per 100 lb. These are the Expedited LTL rates from the 2026 rate guide.',
         lanes: puroLanes, src: ['puroRates'],
@@ -311,10 +360,22 @@
       { id: 'other', name: 'Other carrier: my own rates', badge: 'custom', cur: '', rule: 'ca10',
         blurb: 'Type your carrier\'s minimum charge and weight breaks. Add or remove rows as needed.',
         table: { basis: 'cwt', min: 0, breaks: [{ from: 0, rate: 0, label: '' }, { from: 500, rate: 0, label: '' }, { from: 1000, rate: 0, label: '' }] },
-        fuel: { pct: 0, note: FUEL_ENTER }, acc: [] }
+        fuel: { pct: 0, note: FUEL_ENTER }, acc: TRUCK_SLIDE }
     ],
 
     ocean: [
+      { id: 'w12ocean', name: 'SCM930 class example: LCL table (W12)', badge: 'class', cur: '', rule: 'wm1000',
+        blurb: 'The W12 ocean rate table: O/F $85 per W/M with an $85 minimum, then the surcharges below. The slide rounds the CAF up ($13.98); this tool rounds to the nearest cent ($13.97), so its total is one cent lower.',
+        table: { basis: 'wm', min: 85, breaks: [{ from: 0, rate: 85, label: 'O/F rate per W/M' }] }, src: ['senecaW12'],
+        fuel: { pct: 0, note: 'Ocean fuel is the BAF, charged per W/M below.' },
+        acc: [
+          { id: 'handling', name: 'Handling fee', type: 'flat', amt: 75, on: true, src: 'senecaW12' },
+          { id: 'caf', name: 'Currency adjustment factor (CAF)', type: 'pct', pct: 12, on: true, src: 'senecaW12', page: 'on O/F' },
+          { id: 'baf', name: 'Bunker adjustment factor (BAF)', type: 'perwm', rate: 14, on: true, src: 'senecaW12' },
+          { id: 'othc', name: 'Origin terminal handling (OTHC)', type: 'perwm', rate: 10, on: true, src: 'senecaW12' },
+          { id: 'bl', name: 'Bill of lading fee (B/L)', type: 'flat', amt: 15, on: true, src: 'senecaW12' },
+          { id: 'vgm', name: 'Verified gross mass fee (VGM)', type: 'flat', amt: 15, on: true, src: 'senecaW12' }
+        ] },
       { id: 'bench', name: 'Market benchmark: China → Canada LCL (Oct 2026)', badge: 'benchmark', cur: 'USD', rule: 'wm1000',
         blurb: 'A forwarder\'s published market average for China to Vancouver or Montreal: USD 190 per m³. A benchmark, not a quote. Local charges are extra.',
         table: { basis: 'wm', minQty: 1, breaks: [{ from: 0, rate: 190, label: 'All W/M (minimum 1 W/M)' }] }, src: ['sino'],
@@ -324,7 +385,7 @@
           { id: 'cfso', name: 'Origin CFS handling', type: 'input', basis: 'perwm', def: 0, help: 'per W/M' },
           { id: 'cfsd', name: 'Destination CFS and delivery', type: 'input', basis: 'perwm', def: 0, help: 'per W/M' },
           { id: 'broker', name: 'Customs brokerage', type: 'input', basis: 'flat', def: 0, help: 'flat' }
-        ] },
+        ].concat(OCEAN_SLIDE) },
       { id: 'maersk', name: 'Maersk LCL · published surcharges', badge: 'acc', cur: 'USD', rule: 'wm1000',
         blurb: 'Maersk prices LCL instantly online, so the base rate is yours to type (placeholder: the USD 190 benchmark). Its emissions surcharge for EU/EEA trades is published per W/M.',
         table: { basis: 'wm', minQty: 1, breaks: [{ from: 0, rate: 190, label: 'All W/M (minimum 1 W/M)' }] }, placeholder: true, src: ['maerskEms'],
@@ -338,20 +399,32 @@
             { label: 'All remaining EU trades: USD 2 per W/M', rate: 2 }] },
           { id: 'cfso', name: 'Origin CFS handling', type: 'input', basis: 'perwm', def: 0, help: 'per W/M' },
           { id: 'cfsd', name: 'Destination CFS and delivery', type: 'input', basis: 'perwm', def: 0, help: 'per W/M' }
-        ] },
+        ].concat(OCEAN_SLIDE) },
       { id: 'other', name: 'Other LCL quote: my own rates', badge: 'custom', cur: 'USD', rule: 'wm1000',
         blurb: 'Type your forwarder\'s rate per W/M and minimum. Some rate cards drop the rate for bigger volumes: add a row for each band.',
-        table: { basis: 'wm', minQty: 1, breaks: [{ from: 0, rate: 0, label: '' }] }, fuel: { pct: 0, note: '' }, acc: [] }
+        table: { basis: 'wm', minQty: 1, breaks: [{ from: 0, rate: 0, label: '' }] }, fuel: { pct: 0, note: '' }, acc: OCEAN_SLIDE }
     ],
 
     air: [
+      { id: 'classair', name: 'SCM930 class examples: air rate tables (W12, W13)', badge: 'class', cur: '', rule: 'iata6000',
+        blurb: 'The air rate tables from the W12 slides and the W13 calculation handout. Security, fuel and NAV are charged per kg on the billed weight, with their own minimums.',
+        src: ['senecaW12', 'senecaPdf'], fuel: { pct: 0, note: 'Air fuel is charged per kg below, as in the class tables.' },
+        lanes: [
+          { id: 'w12', group: 'W12 slides', name: 'YYZ → NRT (W12)', table: airClass(195, [8.50, 5.75, 4.65, 2.60, 2.00, 1.75]),
+            acc: [perkg('seckg', 'Security charge', 0.15, 7.50, 'senecaW12'), perkg('fuelkg', 'Fuel surcharge', 0.80, 0, 'senecaW12'), perkg('navkg', 'NAV Canada fee (Nav Can)', 0.07, 7.00, 'senecaW12')] },
+          { id: 'p1', group: 'W13 air calculations handout', name: 'Example 1 table (1 box, 43 kg)', table: airClass(195, [8.50, 5.75, 4.65, 2.60]),
+            acc: [perkg('seckg', 'Security charge', 0.15, 7.50, 'senecaPdf'), perkg('fuelkg', 'Fuel surcharge', 0.80, 0, 'senecaPdf'), perkg('navkg', 'NAV Canada fee (Nav)', 0.05, 5.00, 'senecaPdf')] },
+          { id: 'p2', group: 'W13 air calculations handout', name: 'Example 2 table (2 boxes, 52 lb each)', table: airClass(125, [5.95, 2.01, 1.84, 1.15]),
+            acc: [perkg('seckg', 'Security charge', 0.15, 0, 'senecaPdf'), perkg('fuelkg', 'Fuel surcharge', 0.60, 0, 'senecaPdf'), perkg('navkg', 'NAV Canada fee (Nav)', 0.07, 5.00, 'senecaPdf')] }
+        ],
+        acc: [] },
       { id: 'ups', name: 'UPS Air Freight (Canada) · published zone rates', badge: 'published', cur: 'CAD',
         blurb: 'UPS publishes its 2026 air freight rates for Canada by zone, per pound, with a minimum charge. Higher zone numbers cost more. Find your zone in the UPS Canada zone guide (ups.com/rates/ca).',
         lanes: upsLanes, src: ['ups'],
         fuel: { pct: 0, note: 'The rate guide doesn\'t state a fuel surcharge. Add the current % from ups.com/rates/ca.' },
         acc: [
           { id: 'customs', name: 'Customs clearance (cross-border)', type: 'input', basis: 'flat', def: 0, help: 'UPS charges extra; type it' }
-        ] },
+        ].concat(AIR_SLIDE.filter(function (a) { return ['seckg', 'fuelkg', 'navkg', 'valuation', 'dgair', 'collect'].indexOf(a.id) >= 0; })) },
       { id: 'aircanada', name: 'Air Canada Cargo · published handling charges', badge: 'acc', cur: 'CAD', rule: 'iata6000',
         blurb: 'Air Canada Cargo quotes rates on request, so the rate table is an IATA-style placeholder. Its Canadian ground handling charges are published.',
         table: TACT_TEMPLATE, placeholder: true, src: ['acCargo'],
@@ -361,23 +434,17 @@
           { id: 'fb', name: 'Service and handling, domestic shipments (FB)', type: 'flat', amt: 25, src: 'acCargo', page: 'per AWB' },
           { id: 'vl', name: 'Valuable cargo (VL)', type: 'flat', amt: 45, src: 'acCargo' },
           { id: 'elm', name: 'Lithium metal battery check (ELM)', type: 'flat', amt: 45, src: 'acCargo' },
-          { id: 'storage', name: 'Storage, regular cargo (days)', type: 'storage', rate: 0.40, minDay: 25, minShip: 75, src: 'acCargo', page: '$0.40/kg per day, $25/day min, $75/shipment min' },
-          { id: 'fuelkg', name: 'Fuel surcharge per kg', type: 'input', basis: 'perkg', def: 0, help: 'per chargeable kg' },
-          { id: 'seckg', name: 'Security surcharge per kg', type: 'input', basis: 'perkg', def: 0, help: 'per chargeable kg' }
-        ] },
+          { id: 'storage', name: 'Storage, regular cargo (days)', type: 'storage', rate: 0.40, minDay: 25, minShip: 75, src: 'acCargo', page: '$0.40/kg per day, $25/day min, $75/shipment min' }
+        ].concat(AIR_SLIDE.filter(function (a) { return a.id !== 'awb'; })) },
       { id: 'tact', name: 'IATA-style rate sheet (TACT layout) · illustrative', badge: 'illustrative', cur: 'CAD', rule: 'iata6000',
         blurb: 'How airline rate sheets are laid out: M (minimum), N (under 45 kg), then quantity rates Q45, Q100, Q300, Q500 and Q1000. The numbers are made up for practice.',
         table: TACT_TEMPLATE, src: ['asean'],
         fuel: { pct: 0, note: '' },
-        acc: [
-          { id: 'fuelkg', name: 'Fuel surcharge per kg', type: 'input', basis: 'perkg', def: 0, help: 'per chargeable kg' },
-          { id: 'seckg', name: 'Security surcharge per kg', type: 'input', basis: 'perkg', def: 0, help: 'per chargeable kg' },
-          { id: 'awb', name: 'Air waybill fee', type: 'input', basis: 'flat', def: 0, help: 'flat' }
-        ] },
+        acc: AIR_SLIDE },
       { id: 'other', name: 'Other airline or forwarder: my own rates', badge: 'custom', cur: '', rule: 'iata6000',
         blurb: 'Type your minimum charge and the rate per kg at each weight break.',
         table: { basis: 'kg', min: 0, breaks: [{ from: 0, rate: 0, label: '' }, { from: 45, rate: 0, label: '' }, { from: 100, rate: 0, label: '' }] },
-        fuel: { pct: 0, note: '' }, acc: [] }
+        fuel: { pct: 0, note: '' }, acc: AIR_SLIDE }
     ],
 
     rail: [
@@ -395,8 +462,112 @@
         footnote: 'Destination charges are billed in euros and are not added here: delivery order EUR 45 per B/L, consignee fee EUR 20 per W/M, T1 or customs clearance EUR 75 per B/L, palletization EUR 6.50 per W/M (Goodhope Freight, 2026a).' },
       { id: 'other', name: 'Other rail quote: my own rates', badge: 'custom', cur: '', rule: 'rail3',
         blurb: 'In North America, railways usually sell a whole car or container, not part of one. Rail LCL is mostly an international groupage service. Type your quote here.',
-        table: { basis: 'wm', minQty: 1, breaks: [{ from: 0, rate: 0, label: '' }] }, fuel: { pct: 0, note: '' }, acc: [] }
+        table: { basis: 'wm', minQty: 1, breaks: [{ from: 0, rate: 0, label: '' }] }, fuel: { pct: 0, note: '' },
+        acc: [inp('docs', 'Documentation and handling', 'flat', 'flat'), inp('drayage', 'Drayage', 'flat', 'flat'), inp('handling', 'Handling fee', 'flat', 'flat')] }
     ]
+  };
+
+  // ---------- glossary: acronyms and surcharges (tooltips + the glossary panel) ----------
+  // neg: often | sometimes | rarely | no | null (a term, not a charge)
+  function G(t, full, modes, what, why, neg, negTxt, src) { return { t: t, full: full, modes: modes, what: what, why: why, neg: neg, negTxt: negTxt, src: src || [] }; }
+  var GLOSSARY = {
+    // ----- ocean
+    BAF: G('BAF', 'Bunker Adjustment Factor', ['ocean'], 'A surcharge that offsets the changing cost of ship fuel (bunker). LCL tables usually charge it per W/M.', 'Fuel is a large and volatile cost. A separate BAF lets the base rate stay fixed while fuel prices move.', 'sometimes', 'Not on a spot booking: it follows the line\'s published formula. A shipper with a yearly contract can sometimes lock a fixed BAF for the year.', ['senecaOcean', 'cargolinked', 'xenetaBaf']),
+    CAF: G('CAF', 'Currency Adjustment Factor', ['ocean'], 'A percentage added to the base ocean freight (O/F) when freight is paid in a currency that swings against the carrier\'s own.', 'It protects the carrier from exchange-rate losses between quoting and getting paid.', 'sometimes', 'Like BAF it follows a published formula. Its terms are best settled when the contract is negotiated, not argued on the invoice.', ['senecaOcean', 'senecaW12', 'ajotSurch']),
+    THC: G('THC', 'Terminal Handling Charge', ['ocean'], 'The port terminal\'s charge for using the terminal, its container-handling equipment and the labour to run it. Billed at origin and at destination.', 'The terminal sets it to cover its costs, and the carrier or forwarder passes it on.', 'rarely', 'The terminal sets it, so it is largely non-negotiable. Being billed at both ends is normal; being billed twice at the same end is not.', ['senecaOcean', 'cargolinked']),
+    OTHC: G('OTHC', 'Origin Terminal Handling Charge', ['ocean'], 'The THC at the port of loading. Also written OHC (origin handling charge).', 'Covers the loading terminal\'s equipment and labour.', 'rarely', 'Set by the terminal, so it is largely non-negotiable.', ['senecaW12', 'senecaOcean', 'cargolinked']),
+    DTHC: G('DTHC', 'Destination Terminal Handling Charge', ['ocean'], 'The THC at the port of discharge. Also written DHC (destination handling charge).', 'Covers the unloading terminal\'s equipment and labour.', 'rarely', 'Set by the terminal, so it is largely non-negotiable.', ['senecaW12', 'senecaOcean', 'cargolinked']),
+    VGM: G('VGM', 'Verified Gross Mass', ['ocean'], 'A fee for processing the VGM: the weight of the cargo, its dunnage and bracing, plus the container\'s tare. SOLAS requires it before a packed container can be loaded.', 'Someone has to weigh, record and file the figure before the cut-off.', 'sometimes', 'It is a documentation-type fee, and forwarder documentation and handling fees are among the charges you can negotiate.', ['senecaOcean', 'cargolinked']),
+    BL: G('B/L', 'Bill of Lading fee', ['ocean', 'rail'], 'A fee for issuing and processing the bill of lading, the contract and receipt for the shipment.', 'Covers the paperwork and the system work behind each B/L.', 'sometimes', 'Forwarder documentation fees can be negotiated, especially if you ship often.', ['senecaW12', 'cargolinked']),
+    OF: G('O/F', 'Ocean Freight', ['ocean'], 'The base sea-freight rate, per W/M for LCL. Percentage surcharges such as CAF are worked out on it.', 'It pays for the port-to-port voyage itself.', 'often', 'The base rate is the most negotiable part of the bill. Get several quotes.', ['senecaW12', 'cargolinked']),
+    HANDLING: G('Handling fee', 'Handling fee', ['ocean', 'rail'], 'A flat fee the forwarder or consolidator charges for handling your shipment.', 'Covers their staff time and admin.', 'often', 'Forwarder handling fees are among the charges you can genuinely negotiate.', ['senecaW12', 'cargolinked']),
+    DRAYAGE: G('Drayage', 'Drayage', ['ocean', 'rail'], 'Moving freight a short distance by truck, for example between the port or rail yard and a warehouse.', 'It is a separate trucking job on top of the main voyage.', 'often', 'It is a trucking service, so you can compare truckers and negotiate.', ['senecaOcean', 'senecaW12']),
+    DETENTION: G('Detention', 'Detention (container)', ['ocean'], 'A charge when a container you picked up is not returned to the depot by the end of the free time.', 'The carrier wants its equipment back so it can be used again.', 'sometimes', 'The free time is set in the contract and can be negotiated. The charge itself is avoided by returning the container on time.', ['senecaW12', 'senecaOcean', 'maerskDnd']),
+    DEMURRAGE: G('Demurrage', 'Demurrage', ['ocean'], 'A charge for leaving a full container at the terminal past the free period, for example at CN Brampton or CP Vaughan.', 'It frees up terminal space and keeps containers moving.', 'sometimes', 'You may be able to negotiate more free days, or ask for an extension if you expect a delay.', ['senecaW12', 'clarksons']),
+    CFS: G('CFS', 'Container Freight Station', ['ocean'], 'The warehouse where LCL cargo from many shippers is packed into, or unpacked from, a shared container. CFS charges pay for that handling.', 'Consolidating LCL takes labour, forklifts and warehouse space at both ends.', 'sometimes', 'It is a local charge set by the CFS; some forwarders bundle it into an all-in rate.', ['cargolinked']),
+    EMS: G('EMS', 'Emissions Surcharge (Maersk)', ['ocean'], 'Maersk\'s surcharge, per W/M, for EU/EEA trades. It covers the cost of the EU Emissions Trading System and FuelEU Maritime rules.', 'Regulations make the carrier pay for its emissions on EU voyages.', 'no', 'Maersk applies it to both spot and contract bookings.', ['maerskEms']),
+    ACI: G('ACI', 'Advance Commercial Information (eManifest)', ['ocean', 'air', 'truck'], 'Canada\'s rule that cargo data is sent to the CBSA before the goods arrive. Forwarders charge a fee to file it.', 'Filing is mandatory, and someone has to prepare and send the data.', 'rarely', 'The filing is required. The fee is the forwarder\'s, so it can differ between forwarders.', ['ghAci']),
+    SOLAS: G('SOLAS', 'International Convention for the Safety of Life at Sea', ['ocean'], 'The safety treaty that requires shippers to give a VGM before a packed container is loaded.', null, null, null, ['senecaOcean']),
+    // ----- air
+    SECURITY: G('Security charge', 'Security charge', ['air'], 'Covers the extra security measures that the origin or destination airport authority requires. Charged per kg.', 'Screening and security programs cost the airline money.', 'no', 'Forwarders collect it for the airline without adding a margin: a pass-through. UPS Air Cargo skips it if you hand over cargo already screened.', ['senecaAir', 'dhlSec', 'upsAir']),
+    FUELAIR: G('Fuel surcharge (air)', 'Fuel surcharge (air)', ['air'], 'Collected by airlines to partly offset swings in fuel costs. Usually per kg of chargeable or billed weight.', 'Jet fuel is a big, volatile cost.', 'rarely', 'Shipper groups say air surcharges are the one thing that is not negotiable. Negotiate the base rate or an all-in rate instead.', ['senecaAir', 'loadstar']),
+    NAV: G('NAV', 'NAV Canada fee', ['air'], 'Covers the fees the airline pays NAV Canada and foreign governments for using their air navigation systems.', 'Airlines pay these fees on every flight and pass them on.', 'no', 'It is a pass-through of government and agency fees.', ['senecaAir', 'senecaW12']),
+    AWB: G('AWB', 'Air Waybill (documentation charge)', ['air'], 'The air waybill is the contract and receipt for an air shipment. The documentation charge pays for processing it.', 'Covers the paperwork and system entry for each AWB.', 'sometimes', 'It is a documentation fee, and those can be negotiated with a forwarder.', ['senecaAir', 'cargolinked']),
+    VALUATION: G('Valuation charge', 'Valuation charge', ['air'], 'Charged on top of the freight when the declared value is higher than the carrier\'s standard liability.', 'The carrier takes on more risk if the goods are lost.', 'rarely', 'You can avoid it by not declaring a higher value and buying cargo insurance instead.', ['senecaAir']),
+    DGAIR: G('DG', 'Dangerous Goods handling', ['air', 'truck'], 'A charge for the special handling, paperwork and placement that dangerous goods need.', 'DG need trained staff, checks and safe spots on board or in the trailer.', 'rarely', 'Required by safety rules. Declaring DG correctly avoids much bigger problems.', ['senecaAir', 'senecaW12']),
+    COLLECT: G('Collect charges fee', 'Collect charges fee', ['air'], 'A fee for billing the freight to the consignee at destination (collect) instead of the shipper paying up front.', 'The carrier waits longer to be paid and takes on collection risk. Collect is not always allowed for air.', 'rarely', 'Avoid it by prepaying the freight.', ['senecaAir']),
+    DISBURSEMENT: G('Disbursement fee', 'Disbursement fee', ['air'], 'Amounts collected at destination for extra services, such as surface transport or storage. The shipper or the consignee may pay.', 'Someone pays for those services up front and recovers the cost.', 'sometimes', 'Ask what it covers and compare it between forwarders.', ['senecaAir']),
+    ULD: G('ULD', 'Unit Load Device', ['air'], 'An air cargo container or pallet shaped to fit the aircraft. The bulk unitization charge is per ULD, based on the ULD used and the weight.', 'Loading a whole ULD takes special equipment and space planning.', 'sometimes', 'Usually agreed in contract rates with the airline or forwarder.', ['senecaAir']),
+    AWC: G('AW-C', 'Air Canada air waybill preparation code', ['air'], 'Air Canada Cargo\'s code for its $45 air waybill preparation fee.', 'Covers preparing the AWB for you.', 'rarely', 'A published airline fee. It applies when Air Canada prepares the AWB for you.', ['acCargo']),
+    FB: G('FB', 'Air Canada domestic service and handling code', ['air'], 'Air Canada Cargo\'s $25 per-AWB fee for shipments within Canada.', 'Covers handling domestic shipments.', 'rarely', 'A published airline fee.', ['acCargo']),
+    VL: G('VL', 'Valuable cargo code', ['air'], 'Air Canada Cargo\'s code for shipments of extraordinary value, such as gold or jewellery.', 'Valuable cargo needs extra security and handling.', 'rarely', 'A published airline fee.', ['acCargo']),
+    ELM: G('ELM', 'Lithium metal batteries (excepted) code', ['air'], 'The IATA handling code for lithium metal batteries shipped under the excepted rules. Air Canada charges a check fee.', 'Batteries are a fire risk, so each shipment is checked.', 'rarely', 'A published airline fee.', ['acCargo']),
+    STORAGE: G('Storage', 'Storage charge', ['air', 'ocean', 'truck'], 'Charged when freight sits at the carrier\'s warehouse or terminal past the free time.', 'Space is limited and costs money.', 'sometimes', 'Pick up on time. Free time can sometimes be extended if you ask ahead.', ['acCargo', 'clarksons']),
+    AF: G('A/F', 'Air Freight', ['air'], 'The base air-freight charge: chargeable weight times the rate for the weight break.', 'It pays for the flight itself.', 'often', 'Forwarders and airlines compete on it, so compare quotes.', ['senecaW12']),
+    // ----- truck
+    FUELTRUCK: G('Fuel surcharge (truck)', 'Fuel surcharge (truck)', ['truck', 'rail'], 'A percentage of the freight charges that moves with diesel prices, usually updated weekly.', 'Fuel is one of a carrier\'s biggest costs and changes faster than rates.', 'sometimes', 'Contract shippers negotiate the fuel table, how often it updates, or a cap. Spot shippers pay the carrier\'s weekly %.', ['senecaW12', 'warp']),
+    LIFTGATE: G('Liftgate', 'Liftgate or tailgate', ['truck'], 'A hydraulic platform that lowers freight to the ground where there is no loading dock.', 'The carrier has to send a special truck and the driver needs more time.', 'often', 'Contract shippers can get liftgate fees capped. Shipping dock to dock avoids it.', ['senecaW12', 'nuvo']),
+    RESIDENTIAL: G('Residential / limited access', 'Residential and limited-access delivery', ['truck'], 'Delivery to homes, schools, construction sites, military bases and other places that are hard to reach or have no dock.', 'These stops take extra time and smaller equipment.', 'sometimes', 'Accessorials can be negotiated in a contract. Tell the carrier at booking to avoid a re-bill.', ['odfl', 'nuvo']),
+    INSIDE: G('Inside delivery', 'Inside delivery', ['truck'], 'The driver brings the freight past the door or dock, inside the building.', 'Extra labour and time at the stop.', 'sometimes', 'Can be negotiated in a contract; avoid it by unloading at the dock.', ['senecaW12', 'nuvo']),
+    APPT: G('Appointment', 'Notification or appointment', ['truck'], 'The carrier calls before delivery, or delivers within a set time window.', 'Fitting your time slot makes route planning harder.', 'sometimes', 'Can be negotiated in a contract, especially if you ship regularly.', ['nuvo']),
+    DGTRUCK: G('Dangerous goods', 'Dangerous goods surcharge', ['truck'], 'Charged for hazardous materials, which need placards, paperwork and careful loading.', 'Extra training, handling rules and liability.', 'rarely', 'Required for hazmat. Declaring it correctly matters more than the fee.', ['senecaW12']),
+    RECLASS: G('Reclass / reweigh', 'Reclassification and reweigh', ['truck'], 'The carrier re-measures or re-weighs your freight, finds the wrong class or weight, and re-bills you plus a fee.', 'Wrong bills of lading cost the carrier space and money.', 'no', 'Avoid it by giving accurate dimensions, weight and class at booking.', ['senecaW12', 'nuvo']),
+    DEADRUN: G('Dead run', 'Dead run (missed pickup)', ['truck'], 'The truck arrives but the freight is not ready, so the trip is wasted.', 'The carrier paid for the driver and fuel anyway.', 'no', 'Avoid it by having freight ready, or cancelling in time.', ['senecaW12']),
+    STOPS: G('Additional stops', 'Additional stops', ['truck'], 'Extra pickup or delivery points on the same shipment.', 'Each stop adds distance and time.', 'sometimes', 'Can be priced into a contract.', ['senecaW12']),
+    WAIT: G('Waiting time', 'Waiting time or detention (truck)', ['truck'], 'Charged when the driver is held at pickup or delivery past the free time.', 'A waiting truck can\'t earn money elsewhere.', 'sometimes', 'Free time can be extended in a contract. Fast loading avoids it.', ['senecaW12', 'nuvo']),
+    PFF: G('Protect from freezing', 'Protect from freezing or heated service', ['truck'], 'A heated trailer or space keeps freight from freezing in winter.', 'Heated equipment costs more to run and is limited.', 'sometimes', 'Can be negotiated in a contract.', ['nuvo']),
+    OVERLENGTH: G('Overlength', 'Overlength or excessive length', ['truck'], 'Charged for pieces about 8 ft (96 in) long or more.', 'Long pieces block trailer space and need extra handling.', 'sometimes', 'Rarely waived; shorter packaging avoids it.', ['puroRates', 'odfl']),
+    REDELIVERY: G('Redelivery', 'Redelivery', ['truck'], 'A second delivery attempt after the first one failed.', 'The carrier makes the trip twice.', 'no', 'Avoid it with a correct address, an appointment and someone there to receive.', ['nuvo']),
+    SORT: G('Sort and segregate', 'Sorting, segregating or palletizing', ['truck'], 'The carrier sorts, marks or palletizes freight that arrived mixed or loose.', 'Extra dock labour.', 'no', 'Avoid it by labelling and palletizing freight yourself.', ['odfl']),
+    DEBRIS: G('Debris removal', 'Removal of pallets or debris', ['truck'], 'The driver takes away empty pallets, shrink wrap or packaging.', 'Labour and disposal costs.', 'sometimes', 'Only charged when you ask for it.', ['xpo']),
+    INBOND: G('In-bond', 'Customs or in-bond freight', ['truck'], 'Moving goods that have not cleared customs yet, under a customs bond.', 'Extra paperwork, security and rules for the carrier.', 'rarely', 'Set in the carrier\'s tariff.', ['estes', 'abf']),
+    BORDER: G('Border fee', 'Border processing or handling', ['truck'], 'A fee for processing or handling freight that crosses the Canada–U.S. border.', 'Customs paperwork and waiting time at the border.', 'rarely', 'Set in the carrier\'s tariff.', ['estes', 'abf', 'seneca']),
+    SPECIAL: G('Special handling', 'Special handling', ['truck'], 'Extra care for freight that is fragile, oddly shaped or needs special equipment.', 'More labour, time or equipment than a standard pallet.', 'sometimes', 'Ask for it to be quoted up front so it is not added later.', ['seneca']),
+    BROKER: G('Customs brokerage', 'Customs brokerage', ['truck', 'ocean', 'air'], 'A customs broker\'s fee to clear your goods through customs.', 'The broker prepares and files the entry and takes on responsibility.', 'often', 'Brokers compete, so compare fees.', []),
+    // ----- terms (not charges)
+    LTL: G('LTL', 'Less than truckload', ['truck', 'term'], 'Freight that shares a trailer with other shippers. Priced on actual or volume weight, whichever is higher.', null, null, null, ['seneca', 'senecaW12']),
+    FTL: G('FTL', 'Full truckload', ['truck', 'term'], 'You book the whole trailer at a set price, no matter how much space you use.', null, null, null, ['seneca', 'senecaW12']),
+    LCL: G('LCL', 'Less than container load', ['ocean', 'term'], 'Your cargo shares an ocean container with other shippers. Priced per W/M.', null, null, null, ['senecaW12']),
+    FCL: G('FCL', 'Full container load', ['ocean', 'term'], 'You book the whole container at a set price, no matter how much space you use.', null, null, null, ['senecaW12']),
+    CWT: G('cwt', 'Hundredweight (100 lb)', ['truck', 'term'], 'Truck rates are quoted per cwt, so divide the weight by 100 before multiplying by the rate.', null, null, null, ['seneca']),
+    WM: G('W/M', 'Weight or measure (revenue ton)', ['ocean', 'rail', 'term'], 'LCL is billed on cubic metres or metric tonnes, whichever is greater. One W/M is also called a revenue ton.', null, null, null, ['senecaW12', 'cogoport']),
+    CBM: G('CBM', 'Cubic metre (m³)', ['ocean', 'rail', 'term'], 'The volume unit for ocean and rail LCL. 1 m³ = 35.3147 ft³.', null, null, null, ['ciffa']),
+    NWB: G('NWB', 'Next weight break', ['term'], 'The next heavier bracket in a rate table. If billing at its minimum weight costs less, you can declare that higher chargeable weight.', null, null, null, ['seneca', 'senecaW12']),
+    FAK: G('FAK', 'Freight all kinds', ['truck', 'term'], 'One rate for mixed freight, instead of a separate class for each product.', null, null, null, ['puroRates']),
+    PCF: G('PCF', 'Pounds per cubic foot', ['truck', 'term'], 'The density unit for truck freight.', null, null, null, ['puroRates']),
+    NMFC: G('NMFC', 'National Motor Freight Classification', ['truck', 'term'], 'The U.S. system that gives freight a class from 50 to 400. Since July 2025 many items are classed by density alone.', null, null, null, ['nmfta', 'odflNmfc']),
+    IATA: G('IATA', 'International Air Transport Association', ['air', 'term'], 'The airline trade group. Its standard volume rule is 1 kg per 6,000 cm³.', null, null, null, ['iata']),
+    TACT: G('TACT', 'The Air Cargo Tariff', ['air', 'term'], 'IATA\'s published air cargo rates and rules, laid out as M, N and Q rates.', null, null, null, ['iata', 'asean']),
+    Q: G('M, N, Q', 'Air rate codes', ['air', 'term'], 'M = minimum charge, N = normal rate under 45 kg, Q = quantity rates at heavier breaks (Q45, Q100, Q300…). Q is the next weight break.', null, null, null, ['senecaPdf']),
+    WBCODE: G('L5C … 10M', 'LTL weight-break codes', ['truck', 'term'], 'C = 100 lb and M = 1,000 lb. L5C is less than 500 lb, 5C is 500 lb and up, 1M is 1,000 lb, 2M is 2,000 lb, 5M is 5,000 lb and 10M is 10,000 lb and up.', null, null, null, ['senecaW12']),
+    PVMIN: G('PV MIN', 'Purolator minimum charge', ['truck', 'term'], 'The minimum charge column on each lane in Purolator\'s rate guide.', null, null, null, ['puroRates']),
+    NGS: G('NGS', 'Non-guaranteed service (UPS)', ['air', 'term'], 'Cheaper than guaranteed service, but without a promised delivery time.', null, null, null, ['ups']),
+    IBC: G('IBC', 'Intermediate bulk container', ['term'], 'A plastic tank in a steel cage on a pallet, usually 275 or 330 US gal.', null, null, null, ['uline']),
+    FIBC: G('FIBC', 'Flexible intermediate bulk container', ['term'], 'A large woven bulk bag, often about 1 m³, used for grain, seeds and powders.', null, null, null, []),
+    T1: G('T1', 'EU transit document', ['rail', 'term'], 'Lets goods travel under customs control to an inland customs office before clearance. Agents charge to raise it.', null, null, null, ['ghRail']),
+    POD: G('POD', 'Proof of delivery', ['rail', 'term'], 'A signed record that the goods were delivered. Some rate cards charge for a copy.', null, null, null, ['ghRail']),
+    YYZ: G('YYZ', 'Toronto Pearson International Airport', ['air', 'term'], 'The IATA airport code for Toronto Pearson.', null, null, null, []),
+    NRT: G('NRT', 'Tokyo Narita International Airport', ['air', 'term'], 'The IATA airport code for Tokyo Narita.', null, null, null, [])
+  };
+  // text that gets a tooltip wherever it appears -> glossary key
+  var TIP_TERMS = {
+    'BAF': 'BAF', 'CAF': 'CAF', 'THC': 'THC', 'OTHC': 'OTHC', 'OHC': 'OTHC', 'DTHC': 'DTHC', 'DHC': 'DTHC', 'VGM': 'VGM', 'B/L': 'BL',
+    'O/F': 'OF', 'A/F': 'AF', 'CFS': 'CFS', 'EMS': 'EMS', 'ACI': 'ACI', 'SOLAS': 'SOLAS', 'NAV': 'NAV', 'Nav Can': 'NAV', 'Nav': 'NAV',
+    'AWB': 'AWB', 'AW-C': 'AWC', 'FB': 'FB', 'VL': 'VL', 'ELM': 'ELM', 'ULD': 'ULD', 'DG': 'DGAIR',
+    'LTL': 'LTL', 'FTL': 'FTL', 'LCL': 'LCL', 'FCL': 'FCL', 'cwt': 'CWT', 'W/M': 'WM', 'CBM': 'CBM', 'NWB': 'NWB', 'FAK': 'FAK', 'PCF': 'PCF',
+    'NMFC': 'NMFC', 'IATA': 'IATA', 'TACT': 'TACT', 'Q45': 'Q', 'Q100': 'Q', 'Q300': 'Q', 'Q500': 'Q', 'Q1000': 'Q',
+    'L5C': 'WBCODE', '5C': 'WBCODE', '1M': 'WBCODE', '2M': 'WBCODE', '5M': 'WBCODE', '10M': 'WBCODE', 'PV MIN': 'PVMIN', 'NGS': 'NGS',
+    'IBC': 'IBC', 'FIBC': 'FIBC', 'T1': 'T1', 'POD': 'POD', 'YYZ': 'YYZ', 'NRT': 'NRT'
+  };
+  // accessorial id -> glossary key, for the ⓘ next to each charge
+  var ACC_GLOSS = {
+    lift: 'LIFTGATE', tail: 'LIFTGATE', res: 'RESIDENTIAL', lim: 'RESIDENTIAL', inside: 'INSIDE', notify: 'APPT', appt: 'APPT',
+    haz: 'DGTRUCK', dg: 'DGTRUCK', dgp: 'DGTRUCK', pff: 'PFF', heat: 'PFF', long: 'OVERLENGTH', redel: 'REDELIVERY', sort: 'SORT',
+    debris: 'DEBRIS', bond: 'INBOND', border: 'BORDER', reclass: 'RECLASS', deadrun: 'DEADRUN', stops: 'STOPS', wait: 'WAIT',
+    customs: 'BROKER', broker: 'BROKER', aci: 'ACI', cfso: 'CFS', cfsd: 'CFS', ems: 'EMS', baf: 'BAF', caf: 'CAF', othc: 'OTHC', dthc: 'DTHC',
+    bl: 'BL', vgm: 'VGM', handling: 'HANDLING', drayage: 'DRAYAGE', awb: 'AWB', fb: 'FB', vl: 'VL', elm: 'ELM', storage: 'STORAGE',
+    fuelkg: 'FUELAIR', seckg: 'SECURITY', navkg: 'NAV', valuation: 'VALUATION', dgair: 'DGAIR', collect: 'COLLECT', disb: 'DISBURSEMENT',
+    uld: 'ULD', docs: 'BL', pod: 'POD', special: 'SPECIAL'
   };
 
   var BASIS_LABEL = { cwt: 'per 100 lb (cwt)', lb: 'per lb', kg: 'per kg', wm: 'per W/M' };
@@ -405,7 +576,8 @@
   var api = {
     SOURCES: SOURCES, LEN_UNITS: LEN_UNITS, WT_UNITS: WT_UNITS, VOL_UNITS: VOL_UNITS, SHORT: SHORT,
     PRODUCTS: PRODUCTS, PACKAGES: PACKAGES, MODES: MODES, RULES: RULES, CUSTOM_RULE_UNITS: CUSTOM_RULE_UNITS,
-    CARRIERS: CARRIERS, BASIS_LABEL: BASIS_LABEL, BASIS_UNIT: BASIS_UNIT, CLASS_TABLE: CLASS_TABLE
+    CARRIERS: CARRIERS, BASIS_LABEL: BASIS_LABEL, BASIS_UNIT: BASIS_UNIT, CLASS_TABLE: CLASS_TABLE,
+    GLOSSARY: GLOSSARY, TIP_TERMS: TIP_TERMS, ACC_GLOSS: ACC_GLOSS
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.FCX_DATA = api;
